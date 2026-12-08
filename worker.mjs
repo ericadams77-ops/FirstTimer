@@ -25,14 +25,21 @@ header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:650;font-size:.88rem}.btn:hover{background:var(--raised)}.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.primary:hover{background:var(--accent-hover)}.danger{color:var(--danger)}
 .hero{position:relative;overflow:hidden;isolation:isolate;min-height:310px;display:flex;align-items:center;margin-top:27px;border-radius:16px;background:#25160f;color:#f2dfc7;padding:clamp(25px,6vw,68px)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#140b08e8 0%,#140b0899 30%,transparent 52%),url(/humidor.webp?v=moonflower-blue) center 35%/cover}
-.christmas-lights{position:absolute;inset:3px 8px auto;z-index:1;display:flex;justify-content:space-around;height:20px;pointer-events:none}
+.hero{padding-top:clamp(45px,6vw,68px)}
+.christmas-lights{position:absolute;inset:5px 8px auto;z-index:1;display:flex;justify-content:space-around;height:34px;pointer-events:none}
 .christmas-lights::before{content:"";position:absolute;inset:2px 0 auto;border-top:2px solid #617b5a}
-.christmas-lights span{position:relative;margin-top:6px;width:8px;height:12px;border-radius:48% 48% 55% 55%;color:#fa686c;background:currentColor;box-shadow:0 0 8px currentColor;transform:rotate(-12deg);animation:christmas-twinkle 3.6s ease-in-out infinite}
-.christmas-lights span::before{content:"";position:absolute;left:1px;right:1px;top:-4px;height:5px;border-radius:2px 2px 0 0;background:#4c6645}
-.christmas-lights span:nth-child(4n+2){color:#f8ce70;transform:rotate(11deg);animation-delay:-1.8s}
-.christmas-lights span:nth-child(4n+3){color:#76dc94;animation-delay:-.9s}
-.christmas-lights span:nth-child(4n+4){color:#80baf7;transform:rotate(11deg);animation-delay:-2.7s}
-@keyframes christmas-twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+.christmas-lights span{
+  position:relative;margin-top:8px;width:clamp(11px,1.6vw,18px);height:clamp(18px,2.5vw,28px);
+  border-radius:44% 44% 57% 57%;color:#ff5770;
+  background:radial-gradient(ellipse at 40% 34%,#fff9 0,transparent 55%),currentColor;
+  box-shadow:0 0 8px currentColor,0 0 16px currentColor;
+  transform:rotate(-12deg);animation:christmas-twinkle 3.6s ease-in-out infinite
+}
+.christmas-lights span::before{content:"";position:absolute;left:18%;right:18%;top:-6px;height:7px;border-radius:2px 2px 0 0;background:#4c6645}
+.christmas-lights span:nth-child(4n+2){color:#ffd66c;transform:rotate(11deg);animation-delay:-1.8s}
+.christmas-lights span:nth-child(4n+3){color:#6de78d;animation-delay:-.9s}
+.christmas-lights span:nth-child(4n+4){color:#73baff;transform:rotate(11deg);animation-delay:-2.7s}
+@keyframes christmas-twinkle{0%,100%{opacity:1}50%{opacity:.52}}
 @media(prefers-reduced-motion:reduce){.christmas-lights span{animation:none}}
 .hero-copy{max-width:410px}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:#edbc82;margin:0 0 10px}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45rem,5.25vw,4.25rem);font-weight:400;line-height:1;text-wrap:balance;letter-spacing:-.055em}h2{font-size:2rem;font-weight:500;letter-spacing:-.035em}h3{font-size:1.3rem;line-height:1.15}.hero-copy p:last-child{margin-top:16px;color:#f1ded0}
