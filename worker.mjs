@@ -8,7 +8,7 @@ const page = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
-<title>Eric's Cigar Ledger</title>
+<title>Eric's Cigar and Bourbon Ledger</title>
 <style>
 :root{
   color-scheme:dark;
@@ -21,12 +21,12 @@ const page = `<!doctype html>
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .shell{width:min(1120px,calc(100% - 48px));margin:auto}
 header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:11px;font:600 23px Georgia,serif}.brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:#45271e;color:#f3cf98;font:italic 23px Georgia,serif}
+.brand{display:flex;align-items:center;gap:11px;font:600 23px Georgia,serif}#add-top{flex:none}.brand-mark{flex:none;display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:#45271e;color:#f3cf98;font:italic 23px Georgia,serif}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:650;font-size:.88rem}.btn:hover{background:var(--raised)}.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.primary:hover{background:var(--accent-hover)}.danger{color:var(--danger)}
 .hero{position:relative;overflow:hidden;isolation:isolate;min-height:310px;display:flex;align-items:center;margin-top:27px;border-radius:16px;background:#25160f;color:#f2dfc7;padding:clamp(25px,6vw,68px)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#140b08e8 0%,#140b0899 30%,transparent 52%),url(/humidor.webp?v=bourbon) center 35%/cover}
-.hero-copy{max-width:490px}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:#edbc82;margin:0 0 10px}
-h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(3rem,7vw,5.5rem);font-weight:400;line-height:.97;letter-spacing:-.055em}h2{font-size:2rem;font-weight:500;letter-spacing:-.035em}h3{font-size:1.3rem;line-height:1.15}.hero-copy p:last-child{margin-top:16px;color:#f1ded0}
+.hero-copy{max-width:410px}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:#edbc82;margin:0 0 10px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45rem,5.25vw,4.25rem);font-weight:400;line-height:1;text-wrap:balance;letter-spacing:-.055em}h2{font-size:2rem;font-weight:500;letter-spacing:-.035em}h3{font-size:1.3rem;line-height:1.15}.hero-copy p:last-child{margin-top:16px;color:#f1ded0}
 .dashboard{margin:27px 0 32px;padding:18px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px}.stat{display:grid;gap:4px;padding:0 clamp(11px,3vw,26px)}.stat+.stat{border-left:1px solid var(--line)}.stat span{color:var(--muted);font-size:.76rem;font-weight:650}.stat strong{font:500 clamp(1.55rem,4vw,2rem)/1 Georgia,serif}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .humidors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -44,9 +44,9 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 </style>
 </head>
 <body>
-<header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
+<header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar and Bourbon Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
 <main class="shell">
-<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><div class="mascot" aria-hidden="true"><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i></div></section>
+<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><div class="mascot" aria-hidden="true"><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i></div></section>
 <div class="dashboard" aria-label="Collection totals">
 <div class="stat"><span>Cigars on hand</span><strong id="cigar-total">0</strong></div>
 <div class="stat"><span>Inventory entries</span><strong id="entry-total">0</strong></div>
