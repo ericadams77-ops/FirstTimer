@@ -35,10 +35,10 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
 .inventory{margin:23px 0 32px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.inventory .section-heading{margin:0;padding:17px 20px;border-bottom:1px solid var(--line)}.inventory-title{font-size:1.625rem;font-weight:700;line-height:1.15;letter-spacing:normal;overflow-wrap:anywhere}.inventory-tools{display:flex;gap:7px;flex-shrink:0}
 .empty{text-align:center;padding:27px 15px 33px}.empty p{color:var(--muted);margin:5px 0 12px;font-size:.9rem}
 .mascot{position:absolute;right:27px;bottom:26px;width:61px;height:30px;padding:0;border:2px solid #562d1f;border-radius:15px 12px 12px 15px;background:repeating-linear-gradient(-24deg,transparent 0 12px,#6a372434 13px 14px),#af6645;transform:rotate(-12deg)}.mascot::before{content:"";position:absolute;inset:-7px}.mascot-arm,.mascot-leg{position:absolute;background:#d4966b;border-radius:4px;box-shadow:0 0 0 1px #4b261a}
-.mascot-hat{position:absolute;top:-13px;left:8px;width:24px;height:14px;transform:rotate(-7deg)}
-.mascot-hat::before,.mascot-hat::after{content:"";position:absolute;border:1px solid #1c100d}
-.mascot-hat::before{top:0;left:4px;width:16px;height:12px;border-radius:9px 9px 3px 3px;background:linear-gradient(#654134 0 72%,#d69b63 72%)}
-.mascot-hat::after{bottom:0;left:0;width:24px;height:4px;border-radius:50%;background:#58382c}
+.mascot-hat{position:absolute;top:-15px;left:6px;width:29px;height:17px;transform:rotate(-7deg)}
+.mascot-hat::before,.mascot-hat::after{content:"";position:absolute;border:1px solid #531014}
+.mascot-hat::before{top:0;left:4px;width:20px;height:15px;border-radius:10px 10px 3px 3px;background:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAiCAYAAAAZHFoXAAAACXBIWXMAAAKcAAACnAHJLsDNAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAABABJREFUWIXNmF9olWUcxz+bZ3NbydRsK9lFloSBM4jZoLREKML0IhB20a0XRRcRVBQR5E0kROWFBGF/b7qoKA3SIEXUtD9WMssyrTQ2LJeb5r81t326+L2D0zrnvO85O6f2hYdzOM/5Pc/39z7P83u/z7dOpYqYD9wOdANdQDswB5gLjAB/Jq0f+A74Fvg6aeOVTFhXhQRagR7gfmAZUF/BGKeA7cAW4EPgcuZItdI2R12vnrG66FefVtuz8KiEeL36oDpUZeKTcU59Up1ZzQQWqntrTHwyjqkrinEq5wysAd4CZpextweA34ELwBhQBzQAVwLXAU0ZxxkFHgdenNyRNYHHgA0JgbSJDhAV5XrgmuT3c0kbIQ59KyDwC1GR5gKdGXi8BqxLYgMZts2zGZZ5RN2jnki+b1cfVrvV2QXGzKmL1B71FbVPPWpsz7GUuV7KHyuN/DMZyB9Xj6gX1Y1qR8qYxQrDanWXetjY96XwaJYEHshA/kv1rLpDnV8B8UJtjfqT+nmJeYeNFSyawGp1NIV8r/HUN6gzqkR+os1Td6oHS8y/S60rFNylnk8hf0odVF+oMvH81mLpVVC9e3IVugHYm1c9iuHTpKrcS4UaJiPagCUl+o/nJ9AB7AYWpAzaB8wDbgZ+nCrDqSKXfC4gxFQaeYBjwMdMA/IQynEpsB+4MWNME/B2zRiViXrgCUK3Z0UO6K0NnfJRD3xC7P2sGnyY0DbTAjngZaARuII48Q0pMePAVcDF2lLLhonb00ZgEyHERlNiFhFKclogl/f9deLpXgbuKBHTBtwG7Kkhr8woJKcfAtYCK0rEDQC3EO+E/xW5Ar9tItyFHHFJL4SrgfeAuwiXoRZoB9YTd4VC+BV4qpgOqVNfVfelaJED6rU10EE96h8l5h1UT6rLSw3SoH6g7k9JYiCZsK4KxLvVbSnzjaqfqVtNuQ9gOAJbTVeFJv+5L0m8HNL16krjFpeGcXW3Yb20abZLfRPwDlF9bs2wdweAj4AdwCHgCHApr7+ZkC2dwJ3AKuLMpWGMUMpLkrhDkP1S3wS8D7RQusQWwzCRRAsws4L488D3ROKrgH0THeXYKs3Am0R16ErI/BfoBWYRK7CGUAoXCIejsRwf8xLhge4EfiNZwhriNPGy7AS+IgzjH4DlhGH8HLC5UnN3GbAZOEsYXVmleBb0AT8TqzxEvFi35PUvJfyke4DxqbjTzcngjxBPaxC4iTjs5eIkcJQwvBYDJ4DngTf4ZwH4F6phrzcR1vpaYCVhlfcnE88g3uiNxOEdAf4iBOMYcY46iCo0RFjr7wLbSBeVVUsgH61ElVqctIXE/XkW4YfmgDNJOw0cBg4C3wBfEAmWhb8BfmbPatVIeDgAAAAASUVORK5CYII=") center 65%/10px auto no-repeat,linear-gradient(145deg,#ee3c44,#b00919)}
+.mascot-hat::after{bottom:0;left:1px;width:12px;height:4px;border-radius:60% 15% 40% 40%;background:#e01829;transform:rotate(-8deg)}
 .mascot-arm{top:14px;width:15px;height:4px}
 .mascot-arm::after,.mascot-leg::after{content:"";position:absolute;border:1px solid #4b261a}
 .mascot-arm::after{width:7px;height:7px;top:-2px;border-radius:50%;background:#f1c279}
@@ -422,10 +422,13 @@ renameForm.addEventListener("submit", (event) => {
   save({ action: "rename", id: renameTarget, name }, renameDialog, "Humidor renamed.");
 });
 const mascot = get("cigar-mascot");
+const mascotHat = mascot.querySelector(".mascot-hat");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let mascotAnimation;
+let hatAnimation;
 mascot.addEventListener("click", () => {
   mascotAnimation?.cancel();
+  hatAnimation?.cancel();
   if (reducedMotion.matches) {
     mascotAnimation = mascot.animate({ filter: ["brightness(1)", "brightness(1.3)", "brightness(1)"] }, 200);
     return;
@@ -439,6 +442,17 @@ mascot.addEventListener("click", () => {
     { translate: "7px -12px", rotate: "13deg", offset: 0.74, easing: "ease-in" },
     { translate: "8px 0", rotate: "7deg", offset: 0.84, easing: "ease-out" },
     { translate: "0 -5px", rotate: "-4deg", offset: 0.93, easing: "ease-in" },
+    { translate: "0 0", rotate: "0deg" },
+  ], 1160);
+  hatAnimation = mascotHat.animate([
+    { translate: "0 0", rotate: "0deg" },
+    { translate: "2px -12px", rotate: "22deg", offset: 0.20, easing: "ease-in" },
+    { translate: "0 0", rotate: "0deg", offset: 0.37 },
+    { translate: "-3px -7px", rotate: "-15deg", offset: 0.52 },
+    { translate: "0 0", rotate: "0deg", offset: 0.64 },
+    { translate: "3px -9px", rotate: "17deg", offset: 0.77 },
+    { translate: "0 0", rotate: "0deg", offset: 0.90 },
+    { translate: "0 -3px", rotate: "-6deg", offset: 0.95 },
     { translate: "0 0", rotate: "0deg" },
   ], 1160);
 });
