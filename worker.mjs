@@ -7,7 +7,7 @@ const page = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f8f4ed">
-<title>The Cigar Ledger</title>
+<title>Eric's Cigar Ledger</title>
 <style>
 :root{font:16px/1.5 system-ui,sans-serif;color:#34231b;background:#f8f4ed;--ink:#34231b;--muted:#70584a;--line:#e5d9cb;--accent:#884327;--paper:#fffcf7}
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #9d5434;outline-offset:3px}
@@ -36,9 +36,9 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 </style>
 </head>
 <body>
-<header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>The Cigar Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
+<header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
 <main class="shell">
-<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Personal cigar inventory</p><h1 id="page-title">The Cigar Ledger</h1><p>Keep track of every cigar and the humidor it calls home.</p></div><div class="mascot" aria-hidden="true"><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i></div></section>
+<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Personal cigar inventory</p><h1 id="page-title">Eric's Cigar Ledger</h1><p>Keep track of every cigar and the humidor it calls home.</p></div><div class="mascot" aria-hidden="true"><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i></div></section>
 <div class="dashboard" aria-label="Collection totals">
 <div class="stat"><span>Cigars on hand</span><strong id="cigar-total">0</strong></div>
 <div class="stat"><span>Inventory entries</span><strong id="entry-total">0</strong></div>

@@ -1,4 +1,4 @@
-# The Cigar Ledger
+# Eric's Cigar Ledger
 
 A one-page Cloudflare Worker for tracking cigars across four named humidors. Add entries with a quantity, brand, and notes, then edit, move, or remove them as your collection changes. Inventory is stored in this browser's local storage and is specific to this site address.
 
