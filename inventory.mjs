@@ -1,0 +1,94 @@
+const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
+const json = (body, status = 200) => Response.json(body, { status, headers });
+
+const validText = (value, limit) => typeof value === "string" && value.length <= limit;
+const validName = (value, limit) => validText(value, limit) && value.trim().length > 0;
+const validId = (id) => validName(id, 100);
+const validHumidor = (id) => Number.isInteger(id) && id >= 0 && id < 4;
+
+function validCigar(cigar) {
+  return cigar && validId(cigar.id) && validHumidor(cigar.humidor)
+    && validName(cigar.name, 100) && validText(cigar.brand ?? "", 100)
+    && validText(cigar.vitola ?? "", 100) && validText(cigar.notes ?? "", 500)
+    && Number.isInteger(cigar.quantity) && cigar.quantity >= 1 && cigar.quantity <= 99999;
+}
+
+async function readInventory(db) {
+  const [humidors, cigars] = await db.batch([
+    db.prepare("SELECT name FROM humidors ORDER BY id"),
+    db.prepare("SELECT id, humidor_id AS humidor, name, brand, vitola, quantity, notes FROM cigars ORDER BY rowid"),
+  ]);
+  return { names: humidors.results.map(({ name }) => name), cigars: cigars.results };
+}
+
+const insert = "INSERT INTO cigars (id, humidor_id, name, brand, vitola, quantity, notes)";
+const cigarFields = (cigar) => [
+  cigar.id, cigar.humidor, cigar.name, cigar.brand ?? "", cigar.vitola ?? "", cigar.quantity, cigar.notes ?? "",
+];
+
+async function updateInventory(db, payload) {
+  const { action, cigar, id, name, names, cigars } = payload ?? {};
+  switch (action) {
+    case "add":
+      if (!validCigar(cigar)) return false;
+      await db.prepare(insert + " VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING")
+        .bind(...cigarFields(cigar)).run();
+      return true;
+    case "edit":
+      if (!validCigar(cigar)) return false;
+      await db.prepare("UPDATE cigars SET humidor_id = ?, name = ?, brand = ?, vitola = ?, quantity = ?, notes = ? WHERE id = ?")
+        .bind(...cigarFields(cigar).slice(1), cigar.id).run();
+      return true;
+    case "remove":
+      if (!validId(id)) return false;
+      await db.prepare("DELETE FROM cigars WHERE id = ?").bind(id).run();
+      return true;
+    case "rename":
+      if (!validHumidor(id) || !validName(name, 60)) return false;
+      await db.prepare("UPDATE humidors SET name = ? WHERE id = ?").bind(name, id).run();
+      return true;
+    case "import":
+      if (!Array.isArray(names) || names.length !== 4 || !names.every((item) => validName(item, 60))
+        || !Array.isArray(cigars) || cigars.length > 2000 || !cigars.every(validCigar)) return false;
+      await db.batch([
+        db.prepare("UPDATE humidors SET name = (SELECT value FROM json_each(?) WHERE key = humidors.id) WHERE name = 'Humidor ' || (id + 1)")
+          .bind(JSON.stringify(names)),
+        db.prepare(insert + `
+          SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'),
+                 json_extract(value, '$[3]'), json_extract(value, '$[4]'), json_extract(value, '$[5]'),
+                 json_extract(value, '$[6]')
+          FROM json_each(?) WHERE true ON CONFLICT(id) DO NOTHING`)
+          .bind(JSON.stringify(cigars.map(cigarFields))),
+      ]);
+      return true;
+    default:
+      return false;
+  }
+}
+
+export async function inventory(request, env, ctx) {
+  if (!env?.INVENTORY_DB || !env.LEDGER_OWNER || !ctx?.access) {
+    return json({ error: "Sign in to access your inventory." }, 403);
+  }
+  try {
+    const identity = await ctx.access.getIdentity();
+    if (identity?.email?.toLowerCase() !== env.LEDGER_OWNER.toLowerCase()) {
+      return json({ error: "This account cannot access the inventory." }, 403);
+    }
+    if (request.method === "POST") {
+      if (request.headers.get("Origin") !== new URL(request.url).origin
+        || request.headers.get("Content-Type")?.split(";")[0] !== "application/json") {
+        return json({ error: "Invalid request origin or format." }, 403);
+      }
+      const payload = await request.json().catch(() => null);
+      if (!await updateInventory(env.INVENTORY_DB, payload)) {
+        return json({ error: "Check the inventory fields and try again." }, 400);
+      }
+    } else if (request.method !== "GET") {
+      return json({ error: "Method not allowed." }, 405);
+    }
+    return json(await readInventory(env.INVENTORY_DB));
+  } catch {
+    return json({ error: "Could not reach your inventory. Please try again." }, 503);
+  }
+}

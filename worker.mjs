@@ -1,4 +1,5 @@
 import { heroImage } from "./hero.mjs";
+import { inventory } from "./inventory.mjs";
 
 const page = `<!doctype html>
 <html lang="en">
@@ -58,7 +59,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <div class="empty" id="empty"><h3>This humidor is empty</h3><p>Add a cigar to start tracking what’s inside.</p></div>
 </section>
 <p class="sr-only" role="status" id="status"></p>
-<footer>Inventory is saved in this browser.</footer>
+<footer><p id="sync-status" role="status">Loading your synced inventory…</p><button class="btn" id="import-inventory" type="button" hidden>Import browser inventory</button></footer>
 </main>
 <dialog id="cigar-dialog" aria-labelledby="cigar-dialog-title"><form id="cigar-form">
 <h3 id="cigar-dialog-title">Add cigar</h3>
@@ -84,14 +85,19 @@ const key = "cigar-ledger-v1";
 const get = (id) => document.getElementById(id);
 const initial = { names: Array.from({ length: 4 }, (_, i) => "Humidor " + (i + 1)), cigars: [] };
 let state = initial;
+let browserInventory;
+let ready = false;
+let saving = false;
 let selected = 0;
 let renameTarget = 0;
 let editing = null;
+let draftId;
 try {
   const saved = JSON.parse(localStorage.getItem(key));
-  if (saved?.names?.length === 4 && Array.isArray(saved.cigars)) state = saved;
+  if (saved?.names?.length === 4 && Array.isArray(saved.cigars) && !localStorage.getItem(key + "-imported")
+    && (saved.cigars.length || saved.names.some((name, i) => name !== initial.names[i]))) browserInventory = saved;
 } catch {
-  document.querySelector("footer").textContent = "Saved inventory could not be loaded.";
+  browserInventory = undefined;
 }
 const tabs = get("humidors");
 const list = get("inventory-list");
@@ -146,24 +152,48 @@ function openDialog(dialog, trigger = document.activeElement) {
   dialog.showModal();
 }
 
-function save(next, dialog, message, humidor = selected) {
+async function requestInventory(change) {
+  const options = change && {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(change),
+  };
+  const response = await fetch("/api/inventory", options);
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) throw new Error(result?.error || "Reload and sign in to sync your inventory.");
+  return result;
+}
+
+function setSyncStatus(message) {
+  get("sync-status").textContent = message;
+}
+
+async function save(change, dialog, message, humidor = selected) {
+  if (saving) return;
+  saving = true;
+  const buttons = dialog.querySelectorAll("button");
+  buttons.forEach((button) => { button.disabled = true; });
+  const error = dialog.querySelector(".error");
+  error.hidden = true;
   try {
-    localStorage.setItem(key, JSON.stringify(next));
-  } catch {
-    const error = dialog.querySelector(".error");
-    error.textContent = "Could not save to this browser. Your inventory has not changed.";
+    state = await requestInventory(change);
+    selected = humidor;
+    render();
+    dialog.close();
+    get("status").textContent = message;
+  } catch (failure) {
+    error.textContent = failure.message;
     error.hidden = false;
-    return;
+  } finally {
+    buttons.forEach((button) => { button.disabled = false; });
+    saving = false;
   }
-  state = next;
-  selected = humidor;
-  render();
-  dialog.close();
-  get("status").textContent = message;
 }
 
 function openCigar(cigar = null) {
+  if (!ready || saving) return;
   editing = cigar;
+  draftId = cigar?.id ?? crypto.randomUUID();
   cigarForm.reset();
   const fields = cigarForm.elements;
   fields.name.setCustomValidity("");
@@ -202,6 +232,7 @@ for (let index = 0; index < 4; index += 1) {
 for (const id of ["add-top", "add-inventory"]) get(id).addEventListener("click", () => openCigar());
 for (const dialog of [cigarDialog, renameDialog]) {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("cancel", (event) => { if (saving) event.preventDefault(); });
   dialog.addEventListener("close", () => {
     (returnFocus?.isConnected ? returnFocus : get("add-inventory")).focus();
   });
@@ -220,7 +251,7 @@ cigarForm.addEventListener("submit", (event) => {
     return;
   }
   const cigar = {
-    id: editing?.id ?? crypto.randomUUID(),
+    id: draftId,
     name,
     brand: fields.brand.value.trim(),
     vitola: fields.vitola.value.trim(),
@@ -228,16 +259,14 @@ cigarForm.addEventListener("submit", (event) => {
     humidor: Number(fields.humidor.value),
     notes: fields.notes.value.trim(),
   };
-  const cigars = editing
-    ? state.cigars.map((item) => item.id === editing.id ? cigar : item)
-    : [...state.cigars, cigar];
-  save({ ...state, cigars }, cigarDialog, editing ? "Cigar updated." : "Cigar added.", cigar.humidor);
+  save({ action: editing ? "edit" : "add", cigar }, cigarDialog, editing ? "Cigar updated." : "Cigar added.", cigar.humidor);
 });
 get("delete-cigar").addEventListener("click", () => {
   if (!editing || !confirm("Remove this cigar entry from your inventory?")) return;
-  save({ ...state, cigars: state.cigars.filter((item) => item.id !== editing.id) }, cigarDialog, "Cigar removed.");
+  save({ action: "remove", id: editing.id }, cigarDialog, "Cigar removed.");
 });
 function openRename(index, trigger) {
+  if (!ready || saving) return;
   renameTarget = index;
   const field = renameForm.elements.name;
   field.setCustomValidity("");
@@ -256,17 +285,52 @@ renameForm.addEventListener("submit", (event) => {
     field.reportValidity();
     return;
   }
-  const names = state.names.with(renameTarget, name);
-  save({ ...state, names }, renameDialog, "Humidor renamed.");
+  save({ action: "rename", id: renameTarget, name }, renameDialog, "Humidor renamed.");
 });
+const importButton = get("import-inventory");
+importButton.addEventListener("click", async () => {
+  if (saving || !confirm("Import cigars and humidor names saved in this browser?")) return;
+  saving = true;
+  importButton.disabled = true;
+  try {
+    state = await requestInventory({ action: "import", ...browserInventory });
+    importButton.hidden = true;
+    try {
+      localStorage.setItem(key + "-imported", "1");
+    } catch {
+      // Import is already saved in D1.
+    }
+    render();
+    setSyncStatus("Browser inventory imported. Your inventory syncs across devices.");
+  } catch (failure) {
+    setSyncStatus(failure.message);
+  } finally {
+    saving = false;
+    importButton.disabled = false;
+  }
+});
+
+async function loadInventory() {
+  try {
+    state = await requestInventory();
+    render();
+    ready = true;
+    importButton.hidden = !browserInventory;
+    setSyncStatus("Your inventory syncs across devices.");
+  } catch (failure) {
+    setSyncStatus(failure.message);
+  }
+}
 render();
+loadInventory();
 </script>
 </body>
 </html>`;
 
 export default {
-  fetch(request) {
+  fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
+    if (path === "/api/inventory") return inventory(request, env, ctx);
     if (path !== "/" && path !== "/humidor.webp") {
       return new Response("Page not found", { status: 404 });
     }

@@ -1,6 +1,6 @@
 # Eric's Cigar Ledger
 
-A one-page Cloudflare Worker for tracking cigars across four named humidors. Add entries with a quantity, brand, and notes, then edit, move, or remove them as your collection changes. Inventory is stored in this browser's local storage and is specific to this site address.
+A one-page Cloudflare Worker for tracking cigars across four named humidors. Add entries with a quantity, brand, and notes, then edit, move, or remove them as your collection changes. Inventory syncs across devices after signing in through Cloudflare Access. Use **Import browser inventory** on the same site and browser as your old inventory to copy it into D1.
 
 [Test site](https://edge-site-test.edge-site-preview-7f3c2a.workers.dev/)
 
@@ -8,7 +8,11 @@ A one-page Cloudflare Worker for tracking cigars across four named humidors. Add
 
 1. Ask Codex for a site change and tell it when to publish.
 2. Codex updates and verifies the app, then pushes to the connected GitHub repository.
-3. After confirming the commit on GitHub, Codex uploads that commit's `worker.mjs` and `hero.mjs` modules to the Cloudflare Worker `edge-site-test`. The entry point is `worker.mjs` and the compatibility date is `2026-12-08`.
+3. After confirming the commit on GitHub, Codex uploads that commit's `worker.mjs`, `hero.mjs`, and `inventory.mjs` modules to the Cloudflare Worker `edge-site-test`. The entry point is `worker.mjs` and the compatibility date is `2026-12-08`.
 4. Codex checks the test URL and reports it with the GitHub commit link.
 
 Publishing to production requires separate approval.
+
+## Database and sign-in
+
+Apply `migrations/0001_inventory.sql` to each environment’s D1 database. Bind it as `INVENTORY_DB` and set `LEDGER_OWNER` to the email allowed by the Worker’s Cloudflare Access policy. Use separate D1 databases for test and production.
