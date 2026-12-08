@@ -32,6 +32,9 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
 .humidors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .humidor{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);padding:15px 12px}.humidor:hover{background:var(--raised)}.humidor[aria-pressed=true]{border-color:var(--accent);background:var(--raised);box-shadow:inset 0 0 0 1px var(--accent)}.humidor strong,.humidor small{display:block;overflow-wrap:anywhere}.humidor small{color:var(--muted);font-size:.8rem}
 .box-icon{position:relative;width:30px;height:20px;border-radius:4px;border:2px solid #bd865e;background:#4e3022}.box-icon::before{content:"";position:absolute;left:0;right:0;top:5px;border-top:2px solid #bd865e}.box-icon::after{content:"";position:absolute;width:7px;height:5px;top:4px;left:9px;border-radius:2px;background:#bd865e}
+.cabinet-icon{width:22px;height:29px;margin-inline:4px}
+.cabinet-icon::before{left:3px;right:6px;top:6px;border:0;height:2px;background:#bd865e;box-shadow:0 6px #bd865e,0 12px #bd865e}
+.cabinet-icon::after{width:2px;height:6px;left:auto;right:2px;top:9px}
 .inventory{margin:23px 0 32px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.inventory .section-heading{margin:0;padding:17px 20px;border-bottom:1px solid var(--line)}.inventory-title{font-size:1.625rem;font-weight:700;line-height:1.15;letter-spacing:normal;overflow-wrap:anywhere}.inventory-tools{display:flex;gap:7px;flex-shrink:0}
 .empty{text-align:center;padding:27px 15px 33px}.empty p{color:var(--muted);margin:5px 0 12px;font-size:.9rem}
 .mascot{position:absolute;right:27px;bottom:26px;width:61px;height:30px;padding:0;border:2px solid #562d1f;border-radius:15px 12px 12px 15px;background:repeating-linear-gradient(-24deg,transparent 0 12px,#6a372434 13px 14px),#af6645;transform:rotate(-12deg)}.mascot::before{content:"";position:absolute;inset:-7px}.mascot-arm,.mascot-leg{position:absolute;background:#d4966b;border-radius:4px;box-shadow:0 0 0 1px #4b261a}
@@ -286,7 +289,7 @@ for (let index = 0; index < 4; index += 1) {
   const tab = element("button", null, "humidor");
   tab.type = "button";
   tab.setAttribute("aria-controls", "inventory-list");
-  const icon = element("span", null, "box-icon");
+  const icon = element("span", null, index < 2 ? "box-icon cabinet-icon" : "box-icon");
   icon.setAttribute("aria-hidden", "true");
   const label = element("span");
   label.append(element("strong"), element("small"));
