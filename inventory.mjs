@@ -5,7 +5,7 @@ const validText = (value, limit) => typeof value === "string" && value.length <=
 const validName = (value, limit) => validText(value, limit) && value.trim().length > 0;
 const validId = (id) => validName(id, 100);
 const validQuantity = (quantity) => Number.isInteger(quantity) && quantity >= 1 && quantity <= 99999;
-const validHumidor = (id) => Number.isInteger(id) && id >= 0 && id < 4;
+const validHumidor = (id) => Number.isSafeInteger(id) && id >= 0;
 
 function validCigar(cigar) {
   return cigar && validId(cigar.id) && validHumidor(cigar.humidor)
@@ -35,7 +35,7 @@ const cigarFields = (cigar) => [
 ];
 
 async function updateInventory(db, payload) {
-  const { action, cigar, bourbon, id, name, names, cigars, destination } = payload ?? {};
+  const { action, cigar, bourbon, id, name, names, cigars, destination, requestId } = payload ?? {};
   switch (action) {
     case "add":
       if (!validCigar(cigar)) return false;
@@ -70,15 +70,20 @@ async function updateInventory(db, payload) {
       if (!validId(id)) return false;
       await db.prepare("DELETE FROM bourbons WHERE id = ?").bind(id).run();
       return true;
+    case "add-humidor":
+      if (!validName(name, 60) || !validId(requestId)) return false;
+      await db.prepare("INSERT INTO humidors (name, request_id) VALUES (?, ?) ON CONFLICT(request_id) DO NOTHING")
+        .bind(name, requestId).run();
+      return true;
     case "rename":
       if (!validHumidor(id) || !validName(name, 60)) return false;
       await db.prepare("UPDATE humidors SET name = ? WHERE id = ?").bind(name, id).run();
       return true;
     case "import":
       if (!Array.isArray(names) || names.length !== 4 || !names.every((item) => validName(item, 60))
-        || !Array.isArray(cigars) || cigars.length > 2000 || !cigars.every(validCigar)) return false;
+        || !Array.isArray(cigars) || cigars.length > 2000 || !cigars.every((item) => validCigar(item) && item.humidor < names.length)) return false;
       await db.batch([
-        db.prepare("UPDATE humidors SET name = (SELECT value FROM json_each(?) WHERE key = humidors.id) WHERE name = 'Humidor ' || (id + 1)")
+        db.prepare("UPDATE humidors SET name = (SELECT value FROM json_each(?) WHERE key = humidors.id) WHERE id < 4 AND name = 'Humidor ' || (id + 1)")
           .bind(JSON.stringify(names)),
         db.prepare(insert + `
           SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'),

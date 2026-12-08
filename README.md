@@ -1,6 +1,6 @@
 # Eric's Cigar and Bourbon Ledger
 
-A one-page Cloudflare Worker for tracking cigars across four named humidors and tracking bourbon on a separate shelf. Add entries with a quantity, brand, and notes, then edit, move, or remove them as your collection changes. Inventory syncs across devices after signing in through Cloudflare Access. Use **Import browser inventory** on the same site and browser as your old inventory to copy it into D1.
+A one-page Cloudflare Worker for tracking cigars across named humidors and tracking bourbon on a separate shelf. Use **Add humidor** to expand your collection. Add entries with a quantity, brand, and notes, then edit, move, or remove them as your collection changes. Inventory syncs across devices after signing in through Cloudflare Access. Use **Import browser inventory** on the same site and browser as your old inventory to copy it into D1.
 
 [Test site](https://edge-site-test.edge-site-preview-7f3c2a.workers.dev/)
 

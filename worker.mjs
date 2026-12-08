@@ -104,10 +104,10 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <div class="dashboard" aria-label="Collection totals">
 <div class="stat"><span>Cigars on hand</span><strong id="cigar-total">0</strong></div>
 <div class="stat"><span>Inventory entries</span><strong id="entry-total">0</strong></div>
-<div class="stat"><span>Humidors</span><strong>4</strong></div>
+<div class="stat"><span>Humidors</span><strong id="humidor-total">4</strong></div>
 <div class="stat"><span>Bourbon bottles</span><strong id="bourbon-total">0</strong></div>
 </div>
-<section aria-labelledby="humidors-heading"><div class="section-heading"><h2 id="humidors-heading">My humidors</h2></div><div class="humidors" id="humidors"></div></section>
+<section aria-labelledby="humidors-heading"><div class="section-heading"><h2 id="humidors-heading">My humidors</h2><button class="btn primary" type="button" id="add-humidor">+ Add humidor</button></div><div class="humidors" id="humidors"></div></section>
 <section class="inventory" aria-labelledby="inventory-title">
 <div class="section-heading"><h3 class="inventory-title" id="inventory-title"></h3><div class="inventory-tools"><button class="btn" type="button" id="rename">Rename</button><button class="btn primary" type="button" id="add-inventory">+ Add cigar</button></div></div>
 <ul class="list" id="inventory-list"></ul>
@@ -153,11 +153,11 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <p class="error" role="alert" hidden></p>
 <div class="actions"><button class="btn danger" id="delete-bourbon" type="button" hidden>Remove</button><button class="btn" data-close type="button">Cancel</button><button class="btn primary" type="submit">Save bourbon</button></div>
 </form></dialog>
-<dialog id="rename-dialog" aria-labelledby="rename-dialog-title"><form id="rename-form">
-<h3 id="rename-dialog-title">Rename humidor</h3>
+<dialog id="humidor-dialog" aria-labelledby="humidor-dialog-title"><form id="humidor-form">
+<h3 id="humidor-dialog-title">Rename humidor</h3>
 <div class="form-fields"><label>Humidor name <input name="name" required maxlength="60" autofocus></label></div>
 <p class="error" role="alert" hidden></p>
-<div class="actions"><button class="btn" data-close type="button">Cancel</button><button class="btn primary" type="submit">Save name</button></div>
+<div class="actions"><button class="btn" data-close type="button">Cancel</button><button class="btn primary" type="submit" id="save-humidor">Save name</button></div>
 </form></dialog>
 <script>
 const key = "cigar-ledger-v1";
@@ -168,7 +168,8 @@ let browserInventory;
 let ready = false;
 let saving = false;
 let selected = 0;
-let renameTarget = 0;
+let humidorTarget = null;
+let humidorRequestId;
 let editing = null;
 let moving = null;
 let draftId;
@@ -189,8 +190,8 @@ const moveDialog = get("move-dialog");
 const moveForm = get("move-form");
 const bourbonDialog = get("bourbon-dialog");
 const bourbonForm = get("bourbon-form");
-const renameDialog = get("rename-dialog");
-const renameForm = get("rename-form");
+const humidorDialog = get("humidor-dialog");
+const humidorForm = get("humidor-form");
 let returnFocus;
 
 function element(tag, value, className) {
@@ -201,12 +202,13 @@ function element(tag, value, className) {
 }
 
 function render() {
-  const counts = [0, 0, 0, 0];
+  const counts = state.names.map(() => 0);
   for (const cigar of state.cigars) counts[cigar.humidor] += cigar.quantity;
   get("cigar-total").textContent = counts.reduce((sum, count) => sum + count, 0).toLocaleString();
   get("entry-total").textContent = state.cigars.length.toLocaleString();
+  get("humidor-total").textContent = state.names.length.toLocaleString();
   state.names.forEach((name, index) => {
-    const tab = tabs.children[index];
+    const tab = tabs.children[index] ?? appendHumidorTab(index);
     tab.setAttribute("aria-pressed", String(index === selected));
     tab.querySelector("strong").textContent = name;
     tab.querySelector("small").textContent = counts[index] + (counts[index] === 1 ? " cigar" : " cigars");
@@ -317,7 +319,7 @@ function openCigar(cigar = null) {
   openDialog(cigarDialog);
 }
 
-for (let index = 0; index < 4; index += 1) {
+function appendHumidorTab(index) {
   const tab = element("button", null, "humidor");
   tab.type = "button";
   tab.setAttribute("aria-controls", "inventory-list");
@@ -333,19 +335,20 @@ for (let index = 0; index < 4; index += 1) {
   tab.title = "Right-click to rename this humidor";
   tab.addEventListener("contextmenu", (event) => {
     event.preventDefault();
-    openRename(index, tab);
+    openHumidor(index, tab);
   });
   tabs.append(tab);
+  return tab;
 }
 for (const id of ["add-top", "add-inventory"]) get(id).addEventListener("click", () => openCigar());
-for (const dialog of [cigarDialog, renameDialog, bourbonDialog, moveDialog]) {
+for (const dialog of [cigarDialog, humidorDialog, bourbonDialog, moveDialog]) {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => { if (saving) event.preventDefault(); });
   dialog.addEventListener("close", () => {
     (returnFocus?.isConnected ? returnFocus : get(dialog === bourbonDialog ? "add-bourbon" : "add-inventory")).focus();
   });
 }
-for (const form of [cigarForm, renameForm, bourbonForm]) {
+for (const form of [cigarForm, humidorForm, bourbonForm]) {
   form.elements.name.addEventListener("input", () => form.elements.name.setCustomValidity(""));
 }
 
@@ -434,27 +437,36 @@ get("delete-bourbon").addEventListener("click", () => {
   save({ action: "remove-bourbon", id: editingBourbon.id }, bourbonDialog, "Bourbon removed.");
 });
 
-function openRename(index, trigger) {
+function openHumidor(index, trigger) {
   if (!ready || saving) return;
-  renameTarget = index;
-  const field = renameForm.elements.name;
+  humidorTarget = index;
+  const adding = index === null;
+  if (adding) humidorRequestId = crypto.randomUUID();
+  get("humidor-dialog-title").textContent = adding ? "Add humidor" : "Rename humidor";
+  get("save-humidor").textContent = adding ? "Add humidor" : "Save name";
+  const field = humidorForm.elements.name;
   field.setCustomValidity("");
-  field.value = state.names[index];
-  openDialog(renameDialog, trigger);
+  field.value = adding ? "Humidor " + (state.names.length + 1) : state.names[index];
+  openDialog(humidorDialog, trigger);
   field.select();
 }
 
-get("rename").addEventListener("click", (event) => openRename(selected, event.currentTarget));
-renameForm.addEventListener("submit", (event) => {
+get("add-humidor").addEventListener("click", (event) => openHumidor(null, event.currentTarget));
+get("rename").addEventListener("click", (event) => openHumidor(selected, event.currentTarget));
+humidorForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const field = renameForm.elements.name;
+  const field = humidorForm.elements.name;
   const name = field.value.trim();
   if (!name) {
     field.setCustomValidity("Enter a humidor name.");
     field.reportValidity();
     return;
   }
-  save({ action: "rename", id: renameTarget, name }, renameDialog, "Humidor renamed.");
+  if (humidorTarget === null) {
+    save({ action: "add-humidor", name, requestId: humidorRequestId }, humidorDialog, "Humidor added.");
+    return;
+  }
+  save({ action: "rename", id: humidorTarget, name }, humidorDialog, "Humidor renamed.");
 });
 const mascot = get("cigar-mascot");
 const mascotHat = mascot.querySelector(".mascot-hat");
