@@ -35,7 +35,7 @@ const cigarFields = (cigar) => [
 ];
 
 async function updateInventory(db, payload) {
-  const { action, cigar, bourbon, id, name, names, cigars } = payload ?? {};
+  const { action, cigar, bourbon, id, name, names, cigars, destination } = payload ?? {};
   switch (action) {
     case "add":
       if (!validCigar(cigar)) return false;
@@ -47,6 +47,11 @@ async function updateInventory(db, payload) {
       await db.prepare("UPDATE cigars SET humidor_id = ?, name = ?, brand = ?, vitola = ?, quantity = ?, notes = ? WHERE id = ?")
         .bind(...cigarFields(cigar).slice(1), cigar.id).run();
       return true;
+    case "move": {
+      if (!validId(id) || !validHumidor(destination)) return false;
+      const result = await db.prepare("UPDATE cigars SET humidor_id = ? WHERE id = ?").bind(destination, id).run();
+      return result.meta.changes > 0;
+    }
     case "remove":
       if (!validId(id)) return false;
       await db.prepare("DELETE FROM cigars WHERE id = ?").bind(id).run();

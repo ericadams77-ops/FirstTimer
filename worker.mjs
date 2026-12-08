@@ -52,11 +52,11 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
 .mascot-leg-right{left:35px;transform:rotate(-7deg)}
 .band{position:absolute;right:8px;inset-block:0;width:11px;border-inline:2px solid #713b24;background:#f1c279}.eye{position:absolute;top:8px;left:11px;width:4px;height:6px;background:#2b1710;border-radius:50%;animation:blink 5s infinite}.eye+.eye{left:23px;animation-delay:.12s}.smile{position:absolute;top:13px;left:16px;width:8px;height:7px;border-bottom:2px solid #2b1710;border-radius:50%}@keyframes blink{0%,89%,95%,100%{transform:scaleY(1)}92%{transform:scaleY(.13)}}
 @media(prefers-reduced-motion:reduce){.eye{animation:none}}
-.list{list-style:none;padding:0;margin:0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:15px;padding:13px 20px}.list li+li{border-top:1px solid var(--line)}.list strong,.list small,.notes{display:block;overflow-wrap:anywhere}.list small,.notes{color:var(--muted)}.notes{font-size:.83rem;white-space:pre-wrap}.quantity{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.quantity small{display:inline;font-weight:400}
+.list{list-style:none;padding:0;margin:0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:15px;padding:13px 20px}.list li+li{border-top:1px solid var(--line)}.row-actions{display:flex;gap:6px}.list strong,.list small,.notes{display:block;overflow-wrap:anywhere}.list small,.notes{color:var(--muted)}.notes{font-size:.83rem;white-space:pre-wrap}.quantity{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.quantity small{display:inline;font-weight:400}
 footer{border-top:1px solid var(--line);padding:15px 0 25px;color:var(--muted);font-size:.83rem}
 dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:23px}dialog::backdrop{background:#100b09c9}.form-fields{display:grid;gap:11px;margin:14px 0}.form-fields label{display:grid;gap:4px;font-size:.86rem;font-weight:650}.form-fields input,.form-fields select,.form-fields textarea{width:100%;min-width:0;border:1px solid var(--control-line);border-radius:7px;background:var(--field);color:var(--ink);padding:7px 9px}.form-fields textarea{resize:vertical}.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.actions .danger{margin-right:auto}.error{color:var(--danger);font-size:.85rem;margin-bottom:8px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
 @media(max-width:690px){.shell{width:calc(100% - 28px)}.hero{margin-top:15px;min-height:0;padding-bottom:clamp(205px,37vw,255px)}.hero::before{background:linear-gradient(180deg,#25160f,transparent 42%) bottom/100% clamp(205px,37vw,255px) no-repeat,url(/humidor.webp?v=moonflower-blue) 94% bottom/auto clamp(205px,37vw,255px) no-repeat}.humidors{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory .section-heading,.list li{padding-inline:12px}.list li{gap:9px}.quantity small{display:none}}
-@media(max-width:380px){.brand{font-size:18px}.inventory-tools{flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:380px){.row-actions{flex-direction:column}.brand{font-size:18px}.inventory-tools{flex-wrap:wrap;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -99,6 +99,13 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <p class="error" role="alert" hidden></p>
 <div class="actions"><button class="btn danger" id="delete-cigar" type="button" hidden>Remove</button><button class="btn" data-close type="button">Cancel</button><button class="btn primary" type="submit">Save cigar</button></div>
 </form></dialog>
+<dialog id="move-dialog" aria-labelledby="move-dialog-title"><form id="move-form">
+<h3 id="move-dialog-title">Move cigars</h3>
+<p id="move-summary"></p>
+<div class="form-fields"><label><span id="destination-label">Destination humidor</span><select name="destination" aria-labelledby="destination-label" required autofocus></select></label></div>
+<p class="error" role="alert" hidden></p>
+<div class="actions"><button class="btn" data-close type="button">Cancel</button><button class="btn primary" type="submit">Move cigars</button></div>
+</form></dialog>
 <dialog id="bourbon-dialog" aria-labelledby="bourbon-dialog-title"><form id="bourbon-form">
 <h3 id="bourbon-dialog-title">Add bourbon</h3>
 <div class="form-fields">
@@ -128,6 +135,7 @@ let saving = false;
 let selected = 0;
 let renameTarget = 0;
 let editing = null;
+let moving = null;
 let draftId;
 let editingBourbon = null;
 let bourbonDraftId;
@@ -142,6 +150,8 @@ const tabs = get("humidors");
 const list = get("inventory-list");
 const cigarDialog = get("cigar-dialog");
 const cigarForm = get("cigar-form");
+const moveDialog = get("move-dialog");
+const moveForm = get("move-form");
 const bourbonDialog = get("bourbon-dialog");
 const bourbonForm = get("bourbon-form");
 const renameDialog = get("rename-dialog");
@@ -170,7 +180,7 @@ function render() {
   const cigars = state.cigars.filter((cigar) => cigar.humidor === selected);
   get("empty").hidden = cigars.length > 0;
   list.replaceChildren(...cigars.map((cigar) =>
-    inventoryRow(cigar, [cigar.brand, cigar.vitola], " on hand", openCigar)
+    inventoryRow(cigar, [cigar.brand, cigar.vitola], " on hand", openCigar, openMove)
   ));
   const bourbons = state.bourbons;
   get("bourbon-total").textContent = bourbons.reduce((sum, item) => sum + item.quantity, 0).toLocaleString();
@@ -183,7 +193,7 @@ function render() {
   ));
 }
 
-function inventoryRow(item, details, quantityLabel, openItem) {
+function inventoryRow(item, details, quantityLabel, openItem, moveItem) {
   const row = element("li");
   const detail = element("div");
   detail.append(element("strong", item.name));
@@ -196,7 +206,16 @@ function inventoryRow(item, details, quantityLabel, openItem) {
   edit.type = "button";
   edit.setAttribute("aria-label", "Edit " + item.name);
   edit.addEventListener("click", () => openItem(item));
-  row.append(detail, quantity, edit);
+  const actions = element("div", null, "row-actions");
+  actions.append(edit);
+  if (moveItem) {
+    const move = element("button", "Move", "btn");
+    move.type = "button";
+    move.setAttribute("aria-label", "Move " + item.name);
+    move.addEventListener("click", () => moveItem(item));
+    actions.append(move);
+  }
+  row.append(detail, quantity, actions);
   return row;
 }
 
@@ -284,7 +303,7 @@ for (let index = 0; index < 4; index += 1) {
   tabs.append(tab);
 }
 for (const id of ["add-top", "add-inventory"]) get(id).addEventListener("click", () => openCigar());
-for (const dialog of [cigarDialog, renameDialog, bourbonDialog]) {
+for (const dialog of [cigarDialog, renameDialog, bourbonDialog, moveDialog]) {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => { if (saving) event.preventDefault(); });
   dialog.addEventListener("close", () => {
@@ -319,6 +338,24 @@ get("delete-cigar").addEventListener("click", () => {
   if (!editing || !confirm("Remove this cigar entry from your inventory?")) return;
   save({ action: "remove", id: editing.id }, cigarDialog, "Cigar removed.");
 });
+function openMove(cigar) {
+  if (!ready || saving) return;
+  moving = cigar;
+  const quantity = cigar.quantity.toLocaleString();
+  get("move-summary").textContent = cigar.name + " · " + quantity + (cigar.quantity === 1 ? " cigar from " : " cigars from ") + state.names[cigar.humidor];
+  const options = state.names.flatMap((name, index) =>
+    index === cigar.humidor ? [] : [new Option(name, index)]
+  );
+  moveForm.elements.destination.replaceChildren(new Option("Choose a humidor", "", true, true), ...options);
+  openDialog(moveDialog);
+}
+
+moveForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const destination = Number(moveForm.elements.destination.value);
+  save({ action: "move", id: moving.id, destination }, moveDialog, "Cigars moved.", destination);
+});
+
 function openBourbon(bourbon = null) {
   if (!ready || saving) return;
   editingBourbon = bourbon;
