@@ -60,6 +60,20 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
 .mascot-hat::before,.mascot-hat::after{content:"";position:absolute;border:1px solid #531014}
 .mascot-hat::before{top:0;left:4px;width:20px;height:15px;border-radius:10px 10px 3px 3px;background:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAiCAYAAAAZHFoXAAAACXBIWXMAAAKcAAACnAHJLsDNAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAABABJREFUWIXNmF9olWUcxz+bZ3NbydRsK9lFloSBM4jZoLREKML0IhB20a0XRRcRVBQR5E0kROWFBGF/b7qoKA3SIEXUtD9WMssyrTQ2LJeb5r81t326+L2D0zrnvO85O6f2hYdzOM/5Pc/39z7P83u/z7dOpYqYD9wOdANdQDswB5gLjAB/Jq0f+A74Fvg6aeOVTFhXhQRagR7gfmAZUF/BGKeA7cAW4EPgcuZItdI2R12vnrG66FefVtuz8KiEeL36oDpUZeKTcU59Up1ZzQQWqntrTHwyjqkrinEq5wysAd4CZpextweA34ELwBhQBzQAVwLXAU0ZxxkFHgdenNyRNYHHgA0JgbSJDhAV5XrgmuT3c0kbIQ59KyDwC1GR5gKdGXi8BqxLYgMZts2zGZZ5RN2jnki+b1cfVrvV2QXGzKmL1B71FbVPPWpsz7GUuV7KHyuN/DMZyB9Xj6gX1Y1qR8qYxQrDanWXetjY96XwaJYEHshA/kv1rLpDnV8B8UJtjfqT+nmJeYeNFSyawGp1NIV8r/HUN6gzqkR+os1Td6oHS8y/S60rFNylnk8hf0odVF+oMvH81mLpVVC9e3IVugHYm1c9iuHTpKrcS4UaJiPagCUl+o/nJ9AB7AYWpAzaB8wDbgZ+nCrDqSKXfC4gxFQaeYBjwMdMA/IQynEpsB+4MWNME/B2zRiViXrgCUK3Z0UO6K0NnfJRD3xC7P2sGnyY0DbTAjngZaARuII48Q0pMePAVcDF2lLLhonb00ZgEyHERlNiFhFKclogl/f9deLpXgbuKBHTBtwG7Kkhr8woJKcfAtYCK0rEDQC3EO+E/xW5Ar9tItyFHHFJL4SrgfeAuwiXoRZoB9YTd4VC+BV4qpgOqVNfVfelaJED6rU10EE96h8l5h1UT6rLSw3SoH6g7k9JYiCZsK4KxLvVbSnzjaqfqVtNuQ9gOAJbTVeFJv+5L0m8HNL16krjFpeGcXW3Yb20abZLfRPwDlF9bs2wdweAj4AdwCHgCHApr7+ZkC2dwJ3AKuLMpWGMUMpLkrhDkP1S3wS8D7RQusQWwzCRRAsws4L488D3ROKrgH0THeXYKs3Am0R16ErI/BfoBWYRK7CGUAoXCIejsRwf8xLhge4EfiNZwhriNPGy7AS+IgzjH4DlhGH8HLC5UnN3GbAZOEsYXVmleBb0AT8TqzxEvFi35PUvJfyke4DxqbjTzcngjxBPaxC4iTjs5eIkcJQwvBYDJ4DngTf4ZwH4F6phrzcR1vpaYCVhlfcnE88g3uiNxOEdAf4iBOMYcY46iCo0RFjr7wLbSBeVVUsgH61ElVqctIXE/XkW4YfmgDNJOw0cBg4C3wBfEAmWhb8BfmbPatVIeDgAAAAASUVORK5CYII=") center 65%/10px auto no-repeat,linear-gradient(145deg,#ee3c44,#b00919)}
 .mascot-hat::after{bottom:0;left:1px;width:12px;height:4px;border-radius:60% 15% 40% 40%;background:#e01829;transform:rotate(-8deg)}
+.santa-hat{top:-23px;left:-3px;width:40px;height:26px}
+.santa-hat::before{
+  top:0;left:1px;width:36px;height:24px;border:0;border-radius:0;
+  background:linear-gradient(135deg,#f9515a 12%,#c51127 58%,#840c1d);
+  clip-path:polygon(0 100%,13% 55%,26% 23%,42% 7%,58% 4%,75% 15%,91% 40%,99% 67%,82% 76%,68% 50%,71% 100%)
+}
+.santa-hat::after{
+  bottom:0;left:0;width:29px;height:7px;border:1px solid #b5aba5;
+  border-radius:5px;background:#fff7e9;transform:none
+}
+.santa-hat-pom{
+  position:absolute;right:0;top:13px;width:9px;height:9px;
+  border:1px solid #b5aba5;border-radius:50%;background:#fff7e9
+}
 .mascot-arm{top:26px;width:15px;height:4px}
 .mascot-arm::after,.mascot-leg::after{content:"";position:absolute;border:1px solid #4b261a}
 .mascot-arm::after{width:7px;height:7px;top:-2px;border-radius:50%;background:#f1c279}
@@ -83,7 +97,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <body>
 <header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar and Bourbon Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
 <main class="shell">
-<section class="hero" aria-labelledby="page-title"><div class="christmas-lights" aria-hidden="true">${"<span></span>".repeat(16)}</div><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot dance"><i class="mascot-hat" aria-hidden="true"></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
+<section class="hero" aria-labelledby="page-title"><div class="christmas-lights" aria-hidden="true">${"<span></span>".repeat(16)}</div><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot dance"><i class="mascot-hat santa-hat" aria-hidden="true"><span class="santa-hat-pom"></span></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
 <i class="mascot-arm mascot-arm-left"></i><i class="mascot-arm mascot-arm-right"></i>
 <i class="mascot-leg mascot-leg-left"></i><i class="mascot-leg mascot-leg-right"></i>
 </button></section>
