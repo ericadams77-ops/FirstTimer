@@ -35,6 +35,10 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
 .inventory{margin:23px 0 32px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.inventory .section-heading{margin:0;padding:17px 20px;border-bottom:1px solid var(--line)}.inventory-title{font-size:1.625rem;font-weight:700;line-height:1.15;letter-spacing:normal;overflow-wrap:anywhere}.inventory-tools{display:flex;gap:7px;flex-shrink:0}
 .empty{text-align:center;padding:27px 15px 33px}.empty p{color:var(--muted);margin:5px 0 12px;font-size:.9rem}
 .mascot{position:absolute;right:27px;bottom:26px;width:61px;height:30px;padding:0;border:2px solid #562d1f;border-radius:15px 12px 12px 15px;background:repeating-linear-gradient(-24deg,transparent 0 12px,#6a372434 13px 14px),#af6645;transform:rotate(-12deg)}.mascot::before{content:"";position:absolute;inset:-7px}.mascot-arm,.mascot-leg{position:absolute;background:#d4966b;border-radius:4px;box-shadow:0 0 0 1px #4b261a}
+.mascot-hat{position:absolute;top:-13px;left:8px;width:24px;height:14px;transform:rotate(-7deg)}
+.mascot-hat::before,.mascot-hat::after{content:"";position:absolute;border:1px solid #1c100d}
+.mascot-hat::before{top:0;left:4px;width:16px;height:12px;border-radius:9px 9px 3px 3px;background:linear-gradient(#654134 0 72%,#d69b63 72%)}
+.mascot-hat::after{bottom:0;left:0;width:24px;height:4px;border-radius:50%;background:#58382c}
 .mascot-arm{top:14px;width:15px;height:4px}
 .mascot-arm::after,.mascot-leg::after{content:"";position:absolute;border:1px solid #4b261a}
 .mascot-arm::after{width:7px;height:7px;top:-2px;border-radius:50%;background:#f1c279}
@@ -58,7 +62,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <body>
 <header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar and Bourbon Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
 <main class="shell">
-<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot jump"><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
+<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot jump"><i class="mascot-hat" aria-hidden="true"></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
 <i class="mascot-arm mascot-arm-left"></i><i class="mascot-arm mascot-arm-right"></i>
 <i class="mascot-leg mascot-leg-left"></i><i class="mascot-leg mascot-leg-right"></i>
 </button></section>
