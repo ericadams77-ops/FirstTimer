@@ -1,6 +1,6 @@
 # Eric's Cigar Ledger
 
-A one-page Cloudflare Worker for tracking cigars across four named humidors. Add entries with a quantity, brand, and notes, then edit, move, or remove them as your collection changes. Inventory syncs across devices after signing in through Cloudflare Access. Use **Import browser inventory** on the same site and browser as your old inventory to copy it into D1.
+A one-page Cloudflare Worker for tracking cigars across four named humidors and tracking bourbon on a separate shelf. Add entries with a quantity, brand, and notes, then edit, move, or remove them as your collection changes. Inventory syncs across devices after signing in through Cloudflare Access. Use **Import browser inventory** on the same site and browser as your old inventory to copy it into D1.
 
 [Test site](https://edge-site-test.edge-site-preview-7f3c2a.workers.dev/)
 
@@ -15,4 +15,4 @@ Publishing to production requires separate approval.
 
 ## Database and sign-in
 
-Apply `migrations/0001_inventory.sql` to each environment’s D1 database. Bind it as `INVENTORY_DB` and set `LEDGER_OWNER` to the email allowed by the Worker’s Cloudflare Access policy. Use separate D1 databases for test and production.
+Apply the SQL files under `migrations/` in order to each environment’s D1 database. Bind it as `INVENTORY_DB` and set `LEDGER_OWNER` to the email allowed by the Worker’s Cloudflare Access policy. Use separate D1 databases for test and production.

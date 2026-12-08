@@ -27,7 +27,7 @@ header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#20120df5 0%,#20120dbd 32%,#20120d22 77%),url(/humidor.webp) center 55%/cover}
 .hero-copy{max-width:490px}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:#edbc82;margin:0 0 10px}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(3rem,7vw,5.5rem);font-weight:400;line-height:.97;letter-spacing:-.055em}h2{font-size:2rem;font-weight:500;letter-spacing:-.035em}h3{font-size:1.3rem;line-height:1.15}.hero-copy p:last-child{margin-top:16px;color:#f1ded0}
-.dashboard{margin:27px 0 32px;padding:18px 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--line);border-radius:12px}.stat{display:grid;gap:4px;padding:0 clamp(11px,3vw,26px)}.stat+.stat{border-left:1px solid var(--line)}.stat span{color:var(--muted);font-size:.76rem;font-weight:650}.stat strong{font:500 clamp(1.55rem,4vw,2rem)/1 Georgia,serif}
+.dashboard{margin:27px 0 32px;padding:18px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px}.stat{display:grid;gap:4px;padding:0 clamp(11px,3vw,26px)}.stat+.stat{border-left:1px solid var(--line)}.stat span{color:var(--muted);font-size:.76rem;font-weight:650}.stat strong{font:500 clamp(1.55rem,4vw,2rem)/1 Georgia,serif}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .humidors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .humidor{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);padding:15px 12px}.humidor:hover{background:var(--raised)}.humidor[aria-pressed=true]{border-color:var(--accent);background:var(--raised);box-shadow:inset 0 0 0 1px var(--accent)}.humidor strong,.humidor small{display:block;overflow-wrap:anywhere}.humidor small{color:var(--muted);font-size:.8rem}
@@ -46,17 +46,23 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <body>
 <header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
 <main class="shell">
-<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Personal cigar inventory</p><h1 id="page-title">Eric's Cigar Ledger</h1><p>Keep track of every cigar and the humidor it calls home.</p></div><div class="mascot" aria-hidden="true"><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i></div></section>
+<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><div class="mascot" aria-hidden="true"><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i></div></section>
 <div class="dashboard" aria-label="Collection totals">
 <div class="stat"><span>Cigars on hand</span><strong id="cigar-total">0</strong></div>
 <div class="stat"><span>Inventory entries</span><strong id="entry-total">0</strong></div>
 <div class="stat"><span>Humidors</span><strong>4</strong></div>
+<div class="stat"><span>Bourbon bottles</span><strong id="bourbon-total">0</strong></div>
 </div>
 <section aria-labelledby="humidors-heading"><div class="section-heading"><h2 id="humidors-heading">My humidors</h2></div><div class="humidors" id="humidors"></div></section>
 <section class="inventory" aria-labelledby="inventory-title">
 <div class="section-heading"><h3 class="inventory-title" id="inventory-title"></h3><div class="inventory-tools"><button class="btn" type="button" id="rename">Rename</button><button class="btn primary" type="button" id="add-inventory">+ Add cigar</button></div></div>
 <ul class="list" id="inventory-list"></ul>
 <div class="empty" id="empty"><h3>This humidor is empty</h3><p>Add a cigar to start tracking what’s inside.</p></div>
+</section>
+<section class="inventory" aria-labelledby="bourbon-title">
+<div class="section-heading"><h2 id="bourbon-title">Bourbon</h2><button class="btn primary" type="button" id="add-bourbon">+ Add bourbon</button></div>
+<ul class="list" id="bourbon-list"></ul>
+<div class="empty" id="bourbon-empty"><h3>Your bourbon shelf is empty</h3><p>Add a bottle to start tracking your collection.</p></div>
 </section>
 <p class="sr-only" role="status" id="status"></p>
 <footer><p id="sync-status" role="status">Loading your synced inventory…</p><button class="btn" id="import-inventory" type="button" hidden>Import browser inventory</button></footer>
@@ -74,6 +80,18 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <p class="error" role="alert" hidden></p>
 <div class="actions"><button class="btn danger" id="delete-cigar" type="button" hidden>Remove</button><button class="btn" data-close type="button">Cancel</button><button class="btn primary" type="submit">Save cigar</button></div>
 </form></dialog>
+<dialog id="bourbon-dialog" aria-labelledby="bourbon-dialog-title"><form id="bourbon-form">
+<h3 id="bourbon-dialog-title">Add bourbon</h3>
+<div class="form-fields">
+<label>Bourbon name <input name="name" required maxlength="100" autofocus></label>
+<label>Distillery <input name="distillery" maxlength="100"></label>
+<label>Proof <input name="proof" type="number" min="0.01" max="200" step="0.01"></label>
+<label>Bottles <input name="quantity" type="number" min="1" max="99999" value="1" required></label>
+<label>Notes <textarea name="notes" rows="2" maxlength="500"></textarea></label>
+</div>
+<p class="error" role="alert" hidden></p>
+<div class="actions"><button class="btn danger" id="delete-bourbon" type="button" hidden>Remove</button><button class="btn" data-close type="button">Cancel</button><button class="btn primary" type="submit">Save bourbon</button></div>
+</form></dialog>
 <dialog id="rename-dialog" aria-labelledby="rename-dialog-title"><form id="rename-form">
 <h3 id="rename-dialog-title">Rename humidor</h3>
 <div class="form-fields"><label>Humidor name <input name="name" required maxlength="60" autofocus></label></div>
@@ -83,7 +101,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <script>
 const key = "cigar-ledger-v1";
 const get = (id) => document.getElementById(id);
-const initial = { names: Array.from({ length: 4 }, (_, i) => "Humidor " + (i + 1)), cigars: [] };
+const initial = { names: Array.from({ length: 4 }, (_, i) => "Humidor " + (i + 1)), cigars: [], bourbons: [] };
 let state = initial;
 let browserInventory;
 let ready = false;
@@ -92,6 +110,8 @@ let selected = 0;
 let renameTarget = 0;
 let editing = null;
 let draftId;
+let editingBourbon = null;
+let bourbonDraftId;
 try {
   const saved = JSON.parse(localStorage.getItem(key));
   if (saved?.names?.length === 4 && Array.isArray(saved.cigars) && !localStorage.getItem(key + "-imported")
@@ -103,6 +123,8 @@ const tabs = get("humidors");
 const list = get("inventory-list");
 const cigarDialog = get("cigar-dialog");
 const cigarForm = get("cigar-form");
+const bourbonDialog = get("bourbon-dialog");
+const bourbonForm = get("bourbon-form");
 const renameDialog = get("rename-dialog");
 const renameForm = get("rename-form");
 let returnFocus;
@@ -128,22 +150,35 @@ function render() {
   get("inventory-title").textContent = state.names[selected];
   const cigars = state.cigars.filter((cigar) => cigar.humidor === selected);
   get("empty").hidden = cigars.length > 0;
-  list.replaceChildren(...cigars.map((cigar) => {
-    const row = element("li");
-    const detail = element("div");
-    detail.append(element("strong", cigar.name));
-    const description = [cigar.brand, cigar.vitola].filter(Boolean).join(" · ");
-    if (description) detail.append(element("small", description));
-    if (cigar.notes) detail.append(element("span", cigar.notes, "notes"));
-    const quantity = element("span", cigar.quantity.toLocaleString(), "quantity");
-    quantity.append(element("small", " on hand"));
-    const edit = element("button", "Edit", "btn");
-    edit.type = "button";
-    edit.setAttribute("aria-label", "Edit " + cigar.name);
-    edit.addEventListener("click", () => openCigar(cigar));
-    row.append(detail, quantity, edit);
-    return row;
-  }));
+  list.replaceChildren(...cigars.map((cigar) =>
+    inventoryRow(cigar, [cigar.brand, cigar.vitola], " on hand", openCigar)
+  ));
+  const bourbons = state.bourbons;
+  get("bourbon-total").textContent = bourbons.reduce((sum, item) => sum + item.quantity, 0).toLocaleString();
+  get("bourbon-empty").hidden = bourbons.length > 0;
+  get("bourbon-list").replaceChildren(...bourbons.map((bourbon) =>
+    inventoryRow(bourbon, [
+      bourbon.distillery,
+      bourbon.proof === null ? "" : bourbon.proof.toLocaleString() + " proof",
+    ], bourbon.quantity === 1 ? " bottle" : " bottles", openBourbon)
+  ));
+}
+
+function inventoryRow(item, details, quantityLabel, openItem) {
+  const row = element("li");
+  const detail = element("div");
+  detail.append(element("strong", item.name));
+  const description = details.filter(Boolean).join(" · ");
+  if (description) detail.append(element("small", description));
+  if (item.notes) detail.append(element("span", item.notes, "notes"));
+  const quantity = element("span", item.quantity.toLocaleString(), "quantity");
+  quantity.append(element("small", quantityLabel));
+  const edit = element("button", "Edit", "btn");
+  edit.type = "button";
+  edit.setAttribute("aria-label", "Edit " + item.name);
+  edit.addEventListener("click", () => openItem(item));
+  row.append(detail, quantity, edit);
+  return row;
 }
 
 function openDialog(dialog, trigger = document.activeElement) {
@@ -230,14 +265,14 @@ for (let index = 0; index < 4; index += 1) {
   tabs.append(tab);
 }
 for (const id of ["add-top", "add-inventory"]) get(id).addEventListener("click", () => openCigar());
-for (const dialog of [cigarDialog, renameDialog]) {
+for (const dialog of [cigarDialog, renameDialog, bourbonDialog]) {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => { if (saving) event.preventDefault(); });
   dialog.addEventListener("close", () => {
-    (returnFocus?.isConnected ? returnFocus : get("add-inventory")).focus();
+    (returnFocus?.isConnected ? returnFocus : get(dialog === bourbonDialog ? "add-bourbon" : "add-inventory")).focus();
   });
 }
-for (const form of [cigarForm, renameForm]) {
+for (const form of [cigarForm, renameForm, bourbonForm]) {
   form.elements.name.addEventListener("input", () => form.elements.name.setCustomValidity(""));
 }
 
@@ -265,6 +300,49 @@ get("delete-cigar").addEventListener("click", () => {
   if (!editing || !confirm("Remove this cigar entry from your inventory?")) return;
   save({ action: "remove", id: editing.id }, cigarDialog, "Cigar removed.");
 });
+function openBourbon(bourbon = null) {
+  if (!ready || saving) return;
+  editingBourbon = bourbon;
+  bourbonDraftId = bourbon?.id ?? crypto.randomUUID();
+  bourbonForm.reset();
+  const fields = bourbonForm.elements;
+  fields.name.setCustomValidity("");
+  fields.name.value = bourbon?.name ?? "";
+  fields.distillery.value = bourbon?.distillery ?? "";
+  fields.proof.value = bourbon?.proof ?? "";
+  fields.quantity.value = bourbon?.quantity ?? 1;
+  fields.notes.value = bourbon?.notes ?? "";
+  get("bourbon-dialog-title").textContent = bourbon ? "Edit bourbon" : "Add bourbon";
+  get("delete-bourbon").hidden = !bourbon;
+  openDialog(bourbonDialog);
+}
+
+get("add-bourbon").addEventListener("click", () => openBourbon());
+bourbonForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const fields = bourbonForm.elements;
+  const name = fields.name.value.trim();
+  if (!name) {
+    fields.name.setCustomValidity("Enter a bourbon name.");
+    fields.name.reportValidity();
+    return;
+  }
+  const bourbon = {
+    id: bourbonDraftId,
+    name,
+    distillery: fields.distillery.value.trim(),
+    proof: fields.proof.value === "" ? null : fields.proof.valueAsNumber,
+    quantity: fields.quantity.valueAsNumber,
+    notes: fields.notes.value.trim(),
+  };
+  save({ action: editingBourbon ? "edit-bourbon" : "add-bourbon", bourbon },
+    bourbonDialog, editingBourbon ? "Bourbon updated." : "Bourbon added.");
+});
+get("delete-bourbon").addEventListener("click", () => {
+  if (!editingBourbon || !confirm("Remove this bourbon entry from your inventory?")) return;
+  save({ action: "remove-bourbon", id: editingBourbon.id }, bourbonDialog, "Bourbon removed.");
+});
+
 function openRename(index, trigger) {
   if (!ready || saving) return;
   renameTarget = index;
