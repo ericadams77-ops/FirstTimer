@@ -20,8 +20,8 @@ const page = `<!doctype html>
 }
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .shell{width:min(1120px,calc(100% - 48px));margin:auto}
-header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:11px;font:600 23px Georgia,serif}#add-top{flex:none}.brand-mark{flex:none;display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:#45271e;color:#f3cf98;font:italic 23px Georgia,serif}
+header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display:flex;align-items:center}
+.brand{display:flex;align-items:center;gap:11px;font:600 23px Georgia,serif}.brand-mark{flex:none;display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:#45271e;color:#f3cf98;font:italic 23px Georgia,serif}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:650;font-size:.88rem}.btn:hover{background:var(--raised)}.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.primary:hover{background:var(--accent-hover)}.danger{color:var(--danger)}
 .hero{position:relative;overflow:hidden;isolation:isolate;min-height:310px;display:flex;align-items:center;margin-top:27px;border-radius:16px;background:#25160f;color:#f2dfc7;padding:clamp(25px,6vw,68px)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#140b08e8 0%,#140b0899 30%,transparent 52%),url(/humidor.webp?v=moonflower-blue) center 35%/cover}
@@ -95,7 +95,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 </style>
 </head>
 <body>
-<header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar and Bourbon Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
+<header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar and Bourbon Ledger</div></div></header>
 <main class="shell">
 <section class="hero" aria-labelledby="page-title"><div class="christmas-lights" aria-hidden="true">${"<span></span>".repeat(16)}</div><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot dance"><i class="mascot-hat santa-hat" aria-hidden="true"><span class="santa-hat-pom"></span></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
 <i class="mascot-arm mascot-arm-left"></i><i class="mascot-arm mascot-arm-right"></i>
@@ -340,7 +340,7 @@ function appendHumidorTab(index) {
   tabs.append(tab);
   return tab;
 }
-for (const id of ["add-top", "add-inventory"]) get(id).addEventListener("click", () => openCigar());
+get("add-inventory").addEventListener("click", () => openCigar());
 for (const dialog of [cigarDialog, humidorDialog, bourbonDialog, moveDialog]) {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => { if (saving) event.preventDefault(); });
