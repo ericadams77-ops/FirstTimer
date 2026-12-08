@@ -77,6 +77,7 @@ const get = (id) => document.getElementById(id);
 const initial = { names: Array.from({ length: 4 }, (_, i) => "Humidor " + (i + 1)), cigars: [] };
 let state = initial;
 let selected = 0;
+let renameTarget = 0;
 let editing = null;
 try {
   const saved = JSON.parse(localStorage.getItem(key));
@@ -130,8 +131,8 @@ function render() {
   }));
 }
 
-function openDialog(dialog) {
-  returnFocus = document.activeElement;
+function openDialog(dialog, trigger = document.activeElement) {
+  returnFocus = trigger;
   dialog.querySelector(".error").hidden = true;
   dialog.showModal();
 }
@@ -181,6 +182,11 @@ for (let index = 0; index < 4; index += 1) {
     selected = index;
     render();
   });
+  tab.title = "Right-click to rename this humidor";
+  tab.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    openRename(index, tab);
+  });
   tabs.append(tab);
 }
 for (const id of ["add-top", "add-inventory"]) get(id).addEventListener("click", () => openCigar());
@@ -220,11 +226,16 @@ get("delete-cigar").addEventListener("click", () => {
   if (!editing || !confirm("Remove this cigar entry from your inventory?")) return;
   save({ ...state, cigars: state.cigars.filter((item) => item.id !== editing.id) }, cigarDialog, "Cigar removed.");
 });
-get("rename").addEventListener("click", () => {
-  renameForm.elements.name.setCustomValidity("");
-  renameForm.elements.name.value = state.names[selected];
-  openDialog(renameDialog);
-});
+function openRename(index, trigger) {
+  renameTarget = index;
+  const field = renameForm.elements.name;
+  field.setCustomValidity("");
+  field.value = state.names[index];
+  openDialog(renameDialog, trigger);
+  field.select();
+}
+
+get("rename").addEventListener("click", (event) => openRename(selected, event.currentTarget));
 renameForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const field = renameForm.elements.name;
@@ -234,7 +245,7 @@ renameForm.addEventListener("submit", (event) => {
     field.reportValidity();
     return;
   }
-  const names = state.names.with(selected, name);
+  const names = state.names.with(renameTarget, name);
   save({ ...state, names }, renameDialog, "Humidor renamed.");
 });
 render();
