@@ -126,7 +126,15 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <div class="form-fields">
 <label>Cigar name <input name="name" required maxlength="100" autofocus></label>
 <label>Brand <input name="brand" maxlength="100"></label>
-<label>Vitola <input name="vitola" maxlength="100"></label>
+<label><span id="vitola-label">Vitola</span>
+<select name="vitola" aria-labelledby="vitola-label">
+<option value="">Select a vitola</option>
+<option>Toro</option>
+<option>Gordo</option>
+<option>Robusto</option>
+<option>Churchill</option>
+<option>Lancero</option>
+</select></label>
 <label>Quantity <input name="quantity" type="number" min="1" max="99999" value="1" required></label>
 <label><span id="humidor-label">Humidor</span><select name="humidor" aria-labelledby="humidor-label"></select></label>
 <label>Notes <textarea name="notes" rows="2" maxlength="500"></textarea></label>
@@ -311,7 +319,14 @@ function openCigar(cigar = null) {
   fields.humidor.value = cigar?.humidor ?? selected;
   fields.name.value = cigar?.name ?? "";
   fields.brand.value = cigar?.brand ?? "";
-  fields.vitola.value = cigar?.vitola ?? "";
+  const vitola = cigar?.vitola ?? "";
+  fields.vitola.querySelector("[data-saved-vitola]")?.remove();
+  if (vitola && !Array.from(fields.vitola.options).some((option) => option.value === vitola)) {
+    const savedOption = new Option(vitola, vitola);
+    savedOption.dataset.savedVitola = "";
+    fields.vitola.add(savedOption);
+  }
+  fields.vitola.value = vitola;
   fields.quantity.value = cigar?.quantity ?? 1;
   fields.notes.value = cigar?.notes ?? "";
   get("cigar-dialog-title").textContent = cigar ? "Edit cigar" : "Add cigar";
