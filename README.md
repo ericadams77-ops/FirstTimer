@@ -16,3 +16,7 @@ Publishing to production requires separate approval.
 ## Database and sign-in
 
 Apply the SQL files under `migrations/` in order to each environment’s D1 database. Bind it as `INVENTORY_DB` and set `LEDGER_OWNER` to the email allowed by the Worker’s Cloudflare Access policy. Use separate D1 databases for test and production.
+
+## Christmas theme
+
+Set `christmasTheme` to `false` in `worker.mjs` to restore the standard dark theme. Publish the change through the same test and production workflow.

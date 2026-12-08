@@ -1,13 +1,15 @@
 import { heroImage } from "./hero.mjs";
 import { inventory } from "./inventory.mjs";
 
+const christmasTheme = true;
+
 const page = `<!doctype html>
-<html lang="en">
+<html lang="en"${christmasTheme ? ' data-theme="christmas"' : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#181311">
+<meta name="theme-color" content="${christmasTheme ? "#142019" : "#181311"}">
 <title>Eric's Cigar and Bourbon Ledger</title>
 <style>
 :root{
@@ -60,6 +62,32 @@ footer{border-top:1px solid var(--line);padding:15px 0 25px;color:var(--muted);f
 dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:23px}dialog::backdrop{background:#100b09c9}.form-fields{display:grid;gap:11px;margin:14px 0}.form-fields label{display:grid;gap:4px;font-size:.86rem;font-weight:650}.form-fields input,.form-fields select,.form-fields textarea{width:100%;min-width:0;border:1px solid var(--control-line);border-radius:7px;background:var(--field);color:var(--ink);padding:7px 9px}.form-fields textarea{resize:vertical}.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.actions .danger{margin-right:auto}.error{color:var(--danger);font-size:.85rem;margin-bottom:8px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
 @media(max-width:690px){.shell{width:calc(100% - 28px)}.hero{margin-top:15px;min-height:0;padding-bottom:clamp(205px,37vw,255px)}.hero::before{background:linear-gradient(180deg,#25160f,transparent 42%) bottom/100% clamp(205px,37vw,255px) no-repeat,url(/humidor.webp?v=moonflower-blue) 94% bottom/auto clamp(205px,37vw,255px) no-repeat}.humidors{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory .section-heading,.list li{padding-inline:12px}.list li{gap:9px}.quantity small{display:none}}
 @media(max-width:380px){.row-actions{flex-direction:column}.brand{font-size:18px}.inventory-tools{flex-wrap:wrap;justify-content:flex-end}}
+[data-theme="christmas"]{
+  --base:#142019;--surface:#1c2b22;--raised:#283c2e;--field:#121e17;
+  --ink:#f5e6d0;--muted:#cdbda6;--line:#465640;--control-line:#8d9479;
+  --accent:#a52c39;--accent-hover:#b73441;--accent-ink:#fff0de;--danger:#ffad9f;
+  --christmas-gold:#d9b577
+}
+[data-theme="christmas"] header{border-bottom-color:#735b39}
+[data-theme="christmas"] .brand-mark{
+  background:#731d29;color:#f9deb0;box-shadow:inset 0 0 0 1px #c58d58
+}
+[data-theme="christmas"] .hero{box-shadow:inset 0 0 0 1px #d9b57766}
+[data-theme="christmas"] .hero::after{
+  content:"";position:absolute;inset:0 0 auto;height:14px;pointer-events:none;
+  background:
+    radial-gradient(circle at 12px 4px,#c6404c 0 2px,transparent 2.8px) 0 0/48px 12px repeat-x,
+    radial-gradient(circle at 16px 7px,#8e202c 0 2px,transparent 2.8px) 0 0/48px 12px repeat-x,
+    radial-gradient(ellipse 16px 9px at 22px 1px,#426747 70%,transparent 80%) 0 0/48px 12px repeat-x,
+    radial-gradient(ellipse 18px 11px at 39px 0,#284d34 74%,transparent 82%) 0 0/48px 13px repeat-x;
+  border-top:1px solid var(--christmas-gold)
+}
+[data-theme="christmas"] .eyebrow,
+[data-theme="christmas"] .inventory-title{color:var(--christmas-gold)}
+[data-theme="christmas"] .humidor[aria-pressed=true]{
+  border-color:var(--christmas-gold);box-shadow:inset 0 0 0 1px var(--christmas-gold)
+}
+[data-theme="christmas"] :focus-visible{outline-color:var(--christmas-gold)}
 </style>
 </head>
 <body>
