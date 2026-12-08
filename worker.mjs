@@ -32,7 +32,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
 .humidors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .humidor{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);padding:15px 12px}.humidor:hover{background:var(--raised)}.humidor[aria-pressed=true]{border-color:var(--accent);background:var(--raised);box-shadow:inset 0 0 0 1px var(--accent)}.humidor strong,.humidor small{display:block;overflow-wrap:anywhere}.humidor small{color:var(--muted);font-size:.8rem}
 .box-icon{position:relative;width:30px;height:20px;border-radius:4px;border:2px solid #bd865e;background:#4e3022}.box-icon::before{content:"";position:absolute;left:0;right:0;top:5px;border-top:2px solid #bd865e}.box-icon::after{content:"";position:absolute;width:7px;height:5px;top:4px;left:9px;border-radius:2px;background:#bd865e}
-.inventory{margin:23px 0 32px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.inventory .section-heading{margin:0;padding:17px 20px;border-bottom:1px solid var(--line)}.inventory-title{overflow-wrap:anywhere}.inventory-tools{display:flex;gap:7px;flex-shrink:0}
+.inventory{margin:23px 0 32px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.inventory .section-heading{margin:0;padding:17px 20px;border-bottom:1px solid var(--line)}.inventory-title{font-size:1.3rem;font-weight:700;line-height:1.15;letter-spacing:normal;overflow-wrap:anywhere}.inventory-tools{display:flex;gap:7px;flex-shrink:0}
 .empty{text-align:center;padding:27px 15px 33px}.empty p{color:var(--muted);margin:5px 0 12px;font-size:.9rem}
 .mascot{position:absolute;right:17px;bottom:18px;width:61px;height:30px;border:2px solid #562d1f;border-radius:15px 12px 12px 15px;background:repeating-linear-gradient(-24deg,transparent 0 12px,#6a372434 13px 14px),#af6645;transform:rotate(-12deg)}.mascot::before,.mascot::after{content:"";position:absolute;top:25px;width:2px;height:8px;background:#562d1f;border-bottom:2px solid #562d1f;transform:rotate(18deg)}.mascot::before{left:14px}.mascot::after{left:28px}.band{position:absolute;right:8px;inset-block:0;width:11px;border-inline:2px solid #713b24;background:#f1c279}.eye{position:absolute;top:8px;left:11px;width:4px;height:6px;background:#2b1710;border-radius:50%;animation:blink 5s infinite}.eye+.eye{left:23px;animation-delay:.12s}.smile{position:absolute;top:13px;left:16px;width:8px;height:7px;border-bottom:2px solid #2b1710;border-radius:50%}@keyframes blink{0%,89%,95%,100%{transform:scaleY(1)}92%{transform:scaleY(.13)}}
 @media(prefers-reduced-motion:reduce){.eye{animation:none}}
@@ -60,7 +60,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <div class="empty" id="empty"><h3>This humidor is empty</h3><p>Add a cigar to start tracking what’s inside.</p></div>
 </section>
 <section class="inventory" aria-labelledby="bourbon-title">
-<div class="section-heading"><h2 id="bourbon-title">Bourbon</h2><button class="btn primary" type="button" id="add-bourbon">+ Add bourbon</button></div>
+<div class="section-heading"><h2 class="inventory-title" id="bourbon-title">Bourbon</h2><button class="btn primary" type="button" id="add-bourbon">+ Add bourbon</button></div>
 <ul class="list" id="bourbon-list"></ul>
 <div class="empty" id="bourbon-empty"><h3>Your bourbon shelf is empty</h3><p>Add a bottle to start tracking your collection.</p></div>
 </section>
