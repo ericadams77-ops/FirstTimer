@@ -62,7 +62,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <body>
 <header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar and Bourbon Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
 <main class="shell">
-<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot jump"><i class="mascot-hat" aria-hidden="true"></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
+<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot dance"><i class="mascot-hat" aria-hidden="true"></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
 <i class="mascot-arm mascot-arm-left"></i><i class="mascot-arm mascot-arm-right"></i>
 <i class="mascot-leg mascot-leg-left"></i><i class="mascot-leg mascot-leg-right"></i>
 </button></section>
@@ -394,12 +394,16 @@ mascot.addEventListener("click", () => {
     return;
   }
   mascotAnimation = mascot.animate([
-    { translate: "0 0", easing: "ease-out" },
-    { translate: "0 -34px", offset: 0.44, easing: "ease-in" },
-    { translate: "0 0", offset: 0.82, easing: "ease-out" },
-    { translate: "0 -4px", offset: 0.91, easing: "ease-in" },
-    { translate: "0 0" },
-  ], 460);
+    { translate: "0 0", rotate: "0deg", easing: "ease-out" },
+    { translate: "0 -34px", rotate: "10deg", offset: 0.18, easing: "ease-in" },
+    { translate: "0 0", rotate: "0deg", offset: 0.34, easing: "ease-out" },
+    { translate: "-15px -10px", rotate: "-12deg", offset: 0.49, easing: "ease-in" },
+    { translate: "-19px 0", rotate: "-6deg", offset: 0.59, easing: "ease-out" },
+    { translate: "7px -12px", rotate: "13deg", offset: 0.74, easing: "ease-in" },
+    { translate: "8px 0", rotate: "7deg", offset: 0.84, easing: "ease-out" },
+    { translate: "0 -5px", rotate: "-4deg", offset: 0.93, easing: "ease-in" },
+    { translate: "0 0", rotate: "0deg" },
+  ], 1160);
 });
 
 const importButton = get("import-inventory");
