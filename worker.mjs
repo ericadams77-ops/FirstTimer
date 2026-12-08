@@ -1,44 +1,251 @@
+import { heroImage } from "./hero.mjs";
+
 const page = `<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <meta name="description" content="A one-page website served by Cloudflare Workers.">
-  <title>Hello from the edge</title>
-  <style>
-    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; background: #f6f3e9; color: #202e28; }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    .shell { max-width: 72rem; margin-inline: auto; padding-inline: clamp(1.25rem, 5vw, 4rem); }
-    header, footer { display: flex; align-items: center; justify-content: space-between; padding-block: 1.4rem; gap: 1rem; }
-    header { border-bottom: 1px solid #c4ccc1; font-weight: 650; }
-    header span { font: .75rem ui-monospace, monospace; color: #40584c; }
-    main { padding-block: clamp(2rem, 7vw, 6rem); }
-    .hero { position: relative; isolation: isolate; overflow: hidden; padding: clamp(1.5rem, 7vw, 6rem); background: #17392e; color: #faf7ea; border-radius: 1.25rem; }
-    .hero::after { content: ""; position: absolute; z-index: -1; width: 38rem; aspect-ratio: 1; right: -18rem; bottom: -23rem; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 22px, #b5e48a33 23px 24px, transparent 25px 35px); }
-    h1 { max-width: 9ch; margin: 0; font: 400 clamp(3.4rem, 9vw, 8rem)/.93 Georgia, serif; letter-spacing: -.055em; }
-    p { max-width: 35ch; margin: 1.6rem 0 0; color: #dee9dc; font-size: clamp(1rem, 2vw, 1.2rem); }
-    footer { border-top: 1px solid #c4ccc1; color: #40584c; font-size: .85rem; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8f4ed">
+<title>The Cigar Ledger</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#34231b;background:#f8f4ed;--ink:#34231b;--muted:#70584a;--line:#e5d9cb;--accent:#884327;--paper:#fffcf7}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #9d5434;outline-offset:3px}
+.shell{width:min(1120px,calc(100% - 48px));margin:auto}
+header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font:600 23px Georgia,serif}.brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:#45271e;color:#f3cf98;font:italic 23px Georgia,serif}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-weight:650;font-size:.88rem}.btn:hover{background:#f4e9da}.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.primary:hover{background:#71351f}.danger{color:#932f29}
+.hero{position:relative;overflow:hidden;isolation:isolate;min-height:310px;display:flex;align-items:center;margin-top:27px;border-radius:16px;background:#25160f;color:#fff8e9;padding:clamp(25px,6vw,68px)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#20120df5 0%,#20120dbd 32%,#20120d22 77%),url(/humidor.webp) center 55%/cover}
+.hero-copy{max-width:490px}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:#edbc82;margin:0 0 10px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(3rem,7vw,5.5rem);font-weight:400;line-height:.97;letter-spacing:-.055em}h2{font-size:2rem;font-weight:500;letter-spacing:-.035em}h3{font-size:1.3rem;line-height:1.15}.hero-copy p:last-child{margin-top:16px;color:#f1ded0}
+.dashboard{margin:27px 0 32px;padding:18px 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border:1px solid var(--line);border-radius:12px}.stat{display:grid;gap:4px;padding:0 clamp(11px,3vw,26px)}.stat+.stat{border-left:1px solid var(--line)}.stat span{color:var(--muted);font-size:.76rem;font-weight:650}.stat strong{font:500 clamp(1.55rem,4vw,2rem)/1 Georgia,serif}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.humidors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.humidor{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);padding:15px 12px}.humidor:hover{background:#fff7eb}.humidor[aria-pressed=true]{border-color:#995a39;background:#f5e8d9;box-shadow:inset 0 0 0 1px #995a39}.humidor strong,.humidor small{display:block;overflow-wrap:anywhere}.humidor small{color:var(--muted);font-size:.8rem}
+.box-icon{position:relative;width:30px;height:20px;border-radius:4px;border:2px solid #97603f;background:#efd1aa}.box-icon::before{content:"";position:absolute;left:0;right:0;top:5px;border-top:2px solid #97603f}.box-icon::after{content:"";position:absolute;width:7px;height:5px;top:4px;left:9px;border-radius:2px;background:#97603f}
+.inventory{margin:23px 0 32px;background:var(--paper);border:1px solid var(--line);border-radius:12px}.inventory .section-heading{margin:0;padding:17px 20px;border-bottom:1px solid var(--line)}.inventory-title{overflow-wrap:anywhere}.inventory-tools{display:flex;gap:7px;flex-shrink:0}
+.empty{text-align:center;padding:27px 15px 33px}.empty p{color:var(--muted);margin:5px 0 12px;font-size:.9rem}
+.mascot{position:absolute;right:17px;bottom:18px;width:61px;height:30px;border:2px solid #562d1f;border-radius:15px 12px 12px 15px;background:repeating-linear-gradient(-24deg,transparent 0 12px,#6a372434 13px 14px),#af6645;transform:rotate(-12deg)}.mascot::before,.mascot::after{content:"";position:absolute;top:25px;width:2px;height:8px;background:#562d1f;border-bottom:2px solid #562d1f;transform:rotate(18deg)}.mascot::before{left:14px}.mascot::after{left:28px}.band{position:absolute;right:8px;inset-block:0;width:11px;border-inline:2px solid #713b24;background:#f1c279}.eye{position:absolute;top:8px;left:11px;width:4px;height:6px;background:#2b1710;border-radius:50%;animation:blink 5s infinite}.eye+.eye{left:23px;animation-delay:.12s}.smile{position:absolute;top:13px;left:16px;width:8px;height:7px;border-bottom:2px solid #2b1710;border-radius:50%}@keyframes blink{0%,89%,95%,100%{transform:scaleY(1)}92%{transform:scaleY(.13)}}
+@media(prefers-reduced-motion:reduce){.eye{animation:none}}
+.list{list-style:none;padding:0;margin:0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:15px;padding:13px 20px}.list li+li{border-top:1px solid var(--line)}.list strong,.list small,.notes{display:block;overflow-wrap:anywhere}.list small,.notes{color:var(--muted)}.notes{font-size:.83rem;white-space:pre-wrap}.quantity{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.quantity small{display:inline;font-weight:400}
+footer{border-top:1px solid var(--line);padding:15px 0 25px;color:var(--muted);font-size:.83rem}
+dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);padding:23px}dialog::backdrop{background:#21120dc0}.form-fields{display:grid;gap:11px;margin:14px 0}.form-fields label{display:grid;gap:4px;font-size:.86rem;font-weight:650}.form-fields input,.form-fields select,.form-fields textarea{width:100%;min-width:0;border:1px solid #cfbeab;border-radius:7px;background:white;color:var(--ink);padding:7px 9px}.form-fields textarea{resize:vertical}.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.actions .danger{margin-right:auto}.error{color:#932f29;font-size:.85rem;margin-bottom:8px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+@media(max-width:690px){.shell{width:calc(100% - 28px)}.hero{margin-top:15px;min-height:255px}.hero::before{background-position:60% center}.humidors{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory .section-heading,.list li{padding-inline:12px}.list li{gap:9px}.quantity small{display:none}}
+@media(max-width:380px){.brand{font-size:18px}.inventory-tools{flex-wrap:wrap;justify-content:flex-end}}
+</style>
 </head>
 <body>
-  <div class="shell">
-    <header>Edge Site <span>Test deployment</span></header>
-    <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">Hello from the edge.</h1>
-        <p>A simple one-page website served by a Cloudflare Worker.</p>
-      </section>
-    </main>
-    <footer>Powered by Cloudflare Workers</footer>
-  </div>
+<header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>The Cigar Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
+<main class="shell">
+<section class="hero" aria-labelledby="page-title"><div class="hero-copy"><p class="eyebrow">Personal cigar inventory</p><h1 id="page-title">The Cigar Ledger</h1><p>Keep track of every cigar and the humidor it calls home.</p></div><div class="mascot" aria-hidden="true"><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i></div></section>
+<div class="dashboard" aria-label="Collection totals">
+<div class="stat"><span>Cigars on hand</span><strong id="cigar-total">0</strong></div>
+<div class="stat"><span>Inventory entries</span><strong id="entry-total">0</strong></div>
+<div class="stat"><span>Humidors</span><strong>4</strong></div>
+</div>
+<section aria-labelledby="humidors-heading"><div class="section-heading"><h2 id="humidors-heading">My humidors</h2></div><div class="humidors" id="humidors"></div></section>
+<section class="inventory" aria-labelledby="inventory-title">
+<div class="section-heading"><h3 class="inventory-title" id="inventory-title"></h3><div class="inventory-tools"><button class="btn" type="button" id="rename">Rename</button><button class="btn primary" type="button" id="add-inventory">+ Add cigar</button></div></div>
+<ul class="list" id="inventory-list"></ul>
+<div class="empty" id="empty"><h3>This humidor is empty</h3><p>Add a cigar to start tracking what’s inside.</p></div>
+</section>
+<p class="sr-only" role="status" id="status"></p>
+<footer>Inventory is saved in this browser.</footer>
+</main>
+<dialog id="cigar-dialog" aria-labelledby="cigar-dialog-title"><form id="cigar-form">
+<h3 id="cigar-dialog-title">Add cigar</h3>
+<div class="form-fields">
+<label>Cigar name <input name="name" required maxlength="100" autofocus></label>
+<label>Brand <input name="brand" maxlength="100"></label>
+<label>Quantity <input name="quantity" type="number" min="1" max="99999" value="1" required></label>
+<label><span id="humidor-label">Humidor</span><select name="humidor" aria-labelledby="humidor-label"></select></label>
+<label>Notes <textarea name="notes" rows="2" maxlength="500"></textarea></label>
+</div>
+<p class="error" role="alert" hidden></p>
+<div class="actions"><button class="btn danger" id="delete-cigar" type="button" hidden>Remove</button><button class="btn" data-close type="button">Cancel</button><button class="btn primary" type="submit">Save cigar</button></div>
+</form></dialog>
+<dialog id="rename-dialog" aria-labelledby="rename-dialog-title"><form id="rename-form">
+<h3 id="rename-dialog-title">Rename humidor</h3>
+<div class="form-fields"><label>Humidor name <input name="name" required maxlength="60" autofocus></label></div>
+<p class="error" role="alert" hidden></p>
+<div class="actions"><button class="btn" data-close type="button">Cancel</button><button class="btn primary" type="submit">Save name</button></div>
+</form></dialog>
+<script>
+const key = "cigar-ledger-v1";
+const get = (id) => document.getElementById(id);
+const initial = { names: Array.from({ length: 4 }, (_, i) => "Humidor " + (i + 1)), cigars: [] };
+let state = initial;
+let selected = 0;
+let editing = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved?.names?.length === 4 && Array.isArray(saved.cigars)) state = saved;
+} catch {
+  document.querySelector("footer").textContent = "Saved inventory could not be loaded.";
+}
+const tabs = get("humidors");
+const list = get("inventory-list");
+const cigarDialog = get("cigar-dialog");
+const cigarForm = get("cigar-form");
+const renameDialog = get("rename-dialog");
+const renameForm = get("rename-form");
+let returnFocus;
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value != null) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+function render() {
+  const counts = [0, 0, 0, 0];
+  for (const cigar of state.cigars) counts[cigar.humidor] += cigar.quantity;
+  get("cigar-total").textContent = counts.reduce((sum, count) => sum + count, 0).toLocaleString();
+  get("entry-total").textContent = state.cigars.length.toLocaleString();
+  state.names.forEach((name, index) => {
+    const tab = tabs.children[index];
+    tab.setAttribute("aria-pressed", String(index === selected));
+    tab.querySelector("strong").textContent = name;
+    tab.querySelector("small").textContent = counts[index] + (counts[index] === 1 ? " cigar" : " cigars");
+  });
+  get("inventory-title").textContent = state.names[selected];
+  const cigars = state.cigars.filter((cigar) => cigar.humidor === selected);
+  get("empty").hidden = cigars.length > 0;
+  list.replaceChildren(...cigars.map((cigar) => {
+    const row = element("li");
+    const detail = element("div");
+    detail.append(element("strong", cigar.name));
+    if (cigar.brand) detail.append(element("small", cigar.brand));
+    if (cigar.notes) detail.append(element("span", cigar.notes, "notes"));
+    const quantity = element("span", cigar.quantity.toLocaleString(), "quantity");
+    quantity.append(element("small", " on hand"));
+    const edit = element("button", "Edit", "btn");
+    edit.type = "button";
+    edit.setAttribute("aria-label", "Edit " + cigar.name);
+    edit.addEventListener("click", () => openCigar(cigar));
+    row.append(detail, quantity, edit);
+    return row;
+  }));
+}
+
+function openDialog(dialog) {
+  returnFocus = document.activeElement;
+  dialog.querySelector(".error").hidden = true;
+  dialog.showModal();
+}
+
+function save(next, dialog, message, humidor = selected) {
+  try {
+    localStorage.setItem(key, JSON.stringify(next));
+  } catch {
+    const error = dialog.querySelector(".error");
+    error.textContent = "Could not save to this browser. Your inventory has not changed.";
+    error.hidden = false;
+    return;
+  }
+  state = next;
+  selected = humidor;
+  render();
+  dialog.close();
+  get("status").textContent = message;
+}
+
+function openCigar(cigar = null) {
+  editing = cigar;
+  cigarForm.reset();
+  const fields = cigarForm.elements;
+  fields.name.setCustomValidity("");
+  fields.humidor.replaceChildren(...state.names.map((name, index) => new Option(name, index)));
+  fields.humidor.value = cigar?.humidor ?? selected;
+  fields.name.value = cigar?.name ?? "";
+  fields.brand.value = cigar?.brand ?? "";
+  fields.quantity.value = cigar?.quantity ?? 1;
+  fields.notes.value = cigar?.notes ?? "";
+  get("cigar-dialog-title").textContent = cigar ? "Edit cigar" : "Add cigar";
+  get("delete-cigar").hidden = !cigar;
+  openDialog(cigarDialog);
+}
+
+for (let index = 0; index < 4; index += 1) {
+  const tab = element("button", null, "humidor");
+  tab.type = "button";
+  tab.setAttribute("aria-controls", "inventory-list");
+  const icon = element("span", null, "box-icon");
+  icon.setAttribute("aria-hidden", "true");
+  const label = element("span");
+  label.append(element("strong"), element("small"));
+  tab.append(icon, label);
+  tab.addEventListener("click", () => {
+    selected = index;
+    render();
+  });
+  tabs.append(tab);
+}
+for (const id of ["add-top", "add-inventory"]) get(id).addEventListener("click", () => openCigar());
+for (const dialog of [cigarDialog, renameDialog]) {
+  dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    (returnFocus?.isConnected ? returnFocus : get("add-inventory")).focus();
+  });
+}
+for (const form of [cigarForm, renameForm]) {
+  form.elements.name.addEventListener("input", () => form.elements.name.setCustomValidity(""));
+}
+
+cigarForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const fields = cigarForm.elements;
+  const name = fields.name.value.trim();
+  if (!name) {
+    fields.name.setCustomValidity("Enter a cigar name.");
+    fields.name.reportValidity();
+    return;
+  }
+  const cigar = {
+    id: editing?.id ?? crypto.randomUUID(),
+    name,
+    brand: fields.brand.value.trim(),
+    quantity: Number(fields.quantity.value),
+    humidor: Number(fields.humidor.value),
+    notes: fields.notes.value.trim(),
+  };
+  const cigars = editing
+    ? state.cigars.map((item) => item.id === editing.id ? cigar : item)
+    : [...state.cigars, cigar];
+  save({ ...state, cigars }, cigarDialog, editing ? "Cigar updated." : "Cigar added.", cigar.humidor);
+});
+get("delete-cigar").addEventListener("click", () => {
+  if (!editing || !confirm("Remove this cigar entry from your inventory?")) return;
+  save({ ...state, cigars: state.cigars.filter((item) => item.id !== editing.id) }, cigarDialog, "Cigar removed.");
+});
+get("rename").addEventListener("click", () => {
+  renameForm.elements.name.setCustomValidity("");
+  renameForm.elements.name.value = state.names[selected];
+  openDialog(renameDialog);
+});
+renameForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const field = renameForm.elements.name;
+  const name = field.value.trim();
+  if (!name) {
+    field.setCustomValidity("Enter a humidor name.");
+    field.reportValidity();
+    return;
+  }
+  const names = state.names.with(selected, name);
+  save({ ...state, names }, renameDialog, "Humidor renamed.");
+});
+render();
+</script>
 </body>
 </html>`;
 
 export default {
   fetch(request) {
-    if (new URL(request.url).pathname !== "/") {
+    const path = new URL(request.url).pathname;
+    if (path !== "/" && path !== "/humidor.webp") {
       return new Response("Page not found", { status: 404 });
     }
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -47,9 +254,12 @@ export default {
         headers: { Allow: "GET, HEAD" },
       });
     }
-    return new Response(request.method === "HEAD" ? null : page, {
+    const image = path === "/humidor.webp";
+    const body = image ? Uint8Array.from(atob(heroImage), (char) => char.charCodeAt(0)) : page;
+    return new Response(request.method === "HEAD" ? null : body, {
       headers: {
-        "Content-Type": "text/html; charset=utf-8",
+        "Content-Type": image ? "image/webp" : "text/html; charset=utf-8",
+        "Cache-Control": image ? "public, max-age=3600" : "no-cache",
         "X-Robots-Tag": "noindex",
       },
     });
