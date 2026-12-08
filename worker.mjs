@@ -58,6 +58,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <div class="form-fields">
 <label>Cigar name <input name="name" required maxlength="100" autofocus></label>
 <label>Brand <input name="brand" maxlength="100"></label>
+<label>Vitola <input name="vitola" maxlength="100"></label>
 <label>Quantity <input name="quantity" type="number" min="1" max="99999" value="1" required></label>
 <label><span id="humidor-label">Humidor</span><select name="humidor" aria-labelledby="humidor-label"></select></label>
 <label>Notes <textarea name="notes" rows="2" maxlength="500"></textarea></label>
@@ -118,7 +119,8 @@ function render() {
     const row = element("li");
     const detail = element("div");
     detail.append(element("strong", cigar.name));
-    if (cigar.brand) detail.append(element("small", cigar.brand));
+    const description = [cigar.brand, cigar.vitola].filter(Boolean).join(" · ");
+    if (description) detail.append(element("small", description));
     if (cigar.notes) detail.append(element("span", cigar.notes, "notes"));
     const quantity = element("span", cigar.quantity.toLocaleString(), "quantity");
     quantity.append(element("small", " on hand"));
@@ -162,6 +164,7 @@ function openCigar(cigar = null) {
   fields.humidor.value = cigar?.humidor ?? selected;
   fields.name.value = cigar?.name ?? "";
   fields.brand.value = cigar?.brand ?? "";
+  fields.vitola.value = cigar?.vitola ?? "";
   fields.quantity.value = cigar?.quantity ?? 1;
   fields.notes.value = cigar?.notes ?? "";
   get("cigar-dialog-title").textContent = cigar ? "Edit cigar" : "Add cigar";
@@ -213,6 +216,7 @@ cigarForm.addEventListener("submit", (event) => {
     id: editing?.id ?? crypto.randomUUID(),
     name,
     brand: fields.brand.value.trim(),
+    vitola: fields.vitola.value.trim(),
     quantity: Number(fields.quantity.value),
     humidor: Number(fields.humidor.value),
     notes: fields.notes.value.trim(),
