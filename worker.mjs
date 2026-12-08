@@ -34,28 +34,11 @@ header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display
 .christmas-lights span:nth-child(4n+4){color:#80baf7;transform:rotate(11deg);animation-delay:-2.7s}
 @keyframes christmas-twinkle{0%,100%{opacity:1}50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.christmas-lights span{animation:none}}
-.christmas-trees{position:absolute;inset:auto 0 0;height:clamp(43px,6vw,62px);pointer-events:none}
-.christmas-trees::after{
-  content:"";position:absolute;inset:auto 0 0;height:10px;
+.christmas-snow{
+  position:absolute;inset:auto 0 0;height:10px;pointer-events:none;
   background:radial-gradient(ellipse at 14% 100%,#e3e8ee 0 49%,transparent 52%),
     radial-gradient(ellipse at 53% 120%,#c0cbd7 0 55%,transparent 58%),
     radial-gradient(ellipse at 91% 112%,#e3e8ee 0 50%,transparent 53%)
-}
-.christmas-trees span{position:absolute;bottom:4px;width:clamp(22px,4vw,41px);height:78%;left:6%}
-.christmas-trees span:nth-child(2){left:22%;height:100%;width:clamp(29px,5vw,51px)}
-.christmas-trees span:nth-child(3){left:auto;right:clamp(76px,14vw,150px);height:84%}
-.christmas-trees span::before{
-  content:"";position:absolute;inset:1px 0 4px;
-  clip-path:polygon(50% 0,71% 32%,64% 32%,84% 58%,75% 58%,100% 91%,57% 93%,57% 100%,43% 100%,43% 93%,0 91%,25% 58%,16% 58%,36% 32%,29% 32%);
-  background:
-    radial-gradient(circle at 48% 13%,#f6d07c 0 1.4px,transparent 2.5px),
-    radial-gradient(circle at 59% 31%,#ef787e 0 1.25px,transparent 2.3px),
-    radial-gradient(circle at 37% 47%,#83cbed 0 1.4px,transparent 2.5px),
-    radial-gradient(circle at 65% 60%,#f6d07c 0 1.5px,transparent 2.6px),
-    radial-gradient(circle at 25% 77%,#ef787e 0 1.4px,transparent 2.5px),
-    radial-gradient(circle at 52% 78%,#9be1a6 0 1.4px,transparent 2.5px),
-    radial-gradient(circle at 76% 81%,#83cbed 0 1.2px,transparent 2.3px),
-    linear-gradient(164deg,#dce8e6 0 18%,#355e48 19% 40%,#94b7ac 41% 43%,#254a39 44% 63%,#90b2a6 64% 66%,#1d3a32 67% 92%,#6c4735 93%)
 }
 .hero-copy{max-width:410px}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:#edbc82;margin:0 0 10px}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45rem,5.25vw,4.25rem);font-weight:400;line-height:1;text-wrap:balance;letter-spacing:-.055em}h2{font-size:2rem;font-weight:500;letter-spacing:-.035em}h3{font-size:1.3rem;line-height:1.15}.hero-copy p:last-child{margin-top:16px;color:#f1ded0}
@@ -97,7 +80,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <body>
 <header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar and Bourbon Ledger</div><button class="btn primary" type="button" id="add-top">+ Add cigar</button></div></header>
 <main class="shell">
-<section class="hero" aria-labelledby="page-title"><div class="christmas-lights" aria-hidden="true">${"<span></span>".repeat(16)}</div><div class="christmas-trees" aria-hidden="true"><span></span><span></span><span></span></div><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot dance"><i class="mascot-hat" aria-hidden="true"></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
+<section class="hero" aria-labelledby="page-title"><div class="christmas-lights" aria-hidden="true">${"<span></span>".repeat(16)}</div><div class="christmas-snow" aria-hidden="true"></div><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot dance"><i class="mascot-hat" aria-hidden="true"></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
 <i class="mascot-arm mascot-arm-left"></i><i class="mascot-arm mascot-arm-right"></i>
 <i class="mascot-leg mascot-leg-left"></i><i class="mascot-leg mascot-leg-right"></i>
 </button></section>
