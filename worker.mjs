@@ -135,9 +135,9 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <option>Churchill</option>
 <option>Lancero</option>
 </select></label>
-<label>Quantity <input name="quantity" type="number" min="1" max="99999" value="1" required></label>
+<label>Quantity <input name="quantity" type="number" min="1" max="9007199254740991" value="1" required></label>
 <label><span id="humidor-label">Humidor</span><select name="humidor" aria-labelledby="humidor-label"></select></label>
-<label>Notes <textarea name="notes" rows="2" maxlength="500"></textarea></label>
+<label>Notes <textarea name="notes" rows="2"></textarea></label>
 </div>
 <p class="error" role="alert" hidden></p>
 <div class="actions"><button class="btn danger" id="delete-cigar" type="button" hidden>Remove</button><button class="btn" data-close type="button">Cancel</button><button class="btn primary" type="submit">Save cigar</button></div>

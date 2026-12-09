@@ -10,8 +10,8 @@ const validHumidor = (id) => Number.isSafeInteger(id) && id >= 0;
 function validCigar(cigar) {
   return cigar && validId(cigar.id) && validHumidor(cigar.humidor)
     && validName(cigar.name, 100) && validText(cigar.brand ?? "", 100)
-    && validText(cigar.vitola ?? "", 100) && validText(cigar.notes ?? "", 500)
-    && validQuantity(cigar.quantity);
+    && validText(cigar.vitola ?? "", 100) && typeof (cigar.notes ?? "") === "string"
+    && Number.isSafeInteger(cigar.quantity) && cigar.quantity >= 1;
 }
 
 function validBourbon(bourbon) {
