@@ -88,6 +88,10 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
 .band{position:absolute;inset-inline:0;bottom:10px;height:11px;border-block:2px solid #713b24;background:#f1c279}.eye{position:absolute;top:13px;left:6px;width:4px;height:6px;background:#2b1710;border-radius:50%;animation:blink 5s infinite}.eye+.eye{left:16px;animation-delay:.12s}.smile{position:absolute;top:19px;left:9px;width:8px;height:7px;border-bottom:2px solid #2b1710;border-radius:50%}@keyframes blink{0%,89%,95%,100%{transform:scaleY(1)}92%{transform:scaleY(.13)}}
 @media(prefers-reduced-motion:reduce){.eye{animation:none}}
 .list{list-style:none;padding:0;margin:0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:15px;padding:13px 20px}.list li+li{border-top:1px solid var(--line)}.row-actions{display:flex;gap:6px}.list strong,.list small,.notes{display:block;overflow-wrap:anywhere}.list small,.notes{color:var(--muted)}.notes{font-size:.83rem;white-space:pre-wrap}.quantity{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.quantity small{display:inline;font-weight:400}
+.cigar-breakdown{grid-column:1/-1;color:var(--muted);font-size:.85rem}
+.cigar-breakdown summary{width:fit-content;cursor:pointer;color:var(--accent)}
+.cigar-location{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding-top:8px}
+.cigar-location span{overflow-wrap:anywhere}
 footer{border-top:1px solid var(--line);padding:15px 0 25px;color:var(--muted);font-size:.83rem}
 dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:23px}dialog::backdrop{background:#100b09c9}.form-fields{display:grid;gap:11px;margin:14px 0}.form-fields label{display:grid;gap:4px;font-size:.86rem;font-weight:650}.form-fields input,.form-fields select,.form-fields textarea{width:100%;min-width:0;border:1px solid var(--control-line);border-radius:7px;background:var(--field);color:var(--ink);padding:7px 9px}.form-fields textarea{resize:vertical}.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.actions .danger{margin-right:auto}.error{color:var(--danger);font-size:.85rem;margin-bottom:8px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
 @media(max-width:690px){.shell{width:calc(100% - 28px)}.hero{margin-top:15px;min-height:0;padding-bottom:clamp(205px,37vw,255px)}.hero::before{background:linear-gradient(180deg,#25160f,transparent 42%) bottom/100% clamp(205px,37vw,255px) no-repeat,url(/humidor.webp?v=moonflower-blue) 94% bottom/auto clamp(205px,37vw,255px) no-repeat}.humidors{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory .section-heading,.list li{padding-inline:12px}.list li{gap:9px}.quantity small{display:none}}
@@ -231,10 +235,8 @@ function render() {
     .filter((cigar) => showAllCigars || cigar.humidor === selected)
     .sort((a, b) => cigarNameOrder.compare(a.name, b.name));
   get("empty").hidden = cigars.length > 0;
-  list.replaceChildren(...cigars.map((cigar) =>
-    inventoryRow(cigar, [cigar.brand, cigar.vitola, showAllCigars ? state.names[cigar.humidor] : ""],
-      " on hand", openCigar, openMove)
-  ));
+  const rows = showAllCigars ? groupedCigarRows(cigars) : cigars.map(cigarRow);
+  list.replaceChildren(...rows);
   const bourbons = state.bourbons;
   get("bourbon-total").textContent = bourbons.reduce((sum, item) => sum + item.quantity, 0).toLocaleString();
   get("bourbon-empty").hidden = bourbons.length > 0;
@@ -242,11 +244,45 @@ function render() {
     inventoryRow(bourbon, [
       bourbon.distillery,
       bourbon.proof === null ? "" : bourbon.proof.toLocaleString() + " proof",
-    ], bourbon.quantity === 1 ? " bottle" : " bottles", openBourbon)
+    ], bourbon.quantity === 1 ? " bottle" : " bottles", inventoryActions(bourbon, openBourbon))
   ));
 }
 
-function inventoryRow(item, details, quantityLabel, openItem, moveItem) {
+function cigarRow(cigar) {
+  const location = showAllCigars ? state.names[cigar.humidor] : "";
+  return inventoryRow(cigar, [cigar.brand, cigar.vitola, location], " on hand",
+    inventoryActions(cigar, openCigar, openMove, location));
+}
+
+function groupedCigarRows(cigars) {
+  const groups = new Map();
+  for (const cigar of cigars) {
+    const key = JSON.stringify([cigar.name, cigar.brand ?? "", cigar.vitola ?? ""]
+      .map((value) => value.trim().toLowerCase()));
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(cigar);
+  }
+  return Array.from(groups.values(), (group) => {
+    const [first] = group;
+    if (group.length === 1) return cigarRow(first);
+
+    const quantity = group.reduce((sum, cigar) => sum + BigInt(cigar.quantity), 0n);
+    const breakdown = element("details", null, "cigar-breakdown");
+    breakdown.append(element("summary", "Humidor breakdown"));
+    for (const cigar of group) {
+      const name = state.names[cigar.humidor];
+      const location = element("div", null, "cigar-location");
+      const content = element("div");
+      content.append(element("span", name + " · " + cigar.quantity.toLocaleString()));
+      if (cigar.notes) content.append(element("span", cigar.notes, "notes"));
+      location.append(content, inventoryActions(cigar, openCigar, openMove, name));
+      breakdown.append(location);
+    }
+    return inventoryRow({ ...first, quantity, notes: "" }, [first.brand, first.vitola], " total", breakdown);
+  });
+}
+
+function inventoryRow(item, details, quantityLabel, controls) {
   const row = element("li");
   const detail = element("div");
   detail.append(element("strong", item.name));
@@ -255,21 +291,26 @@ function inventoryRow(item, details, quantityLabel, openItem, moveItem) {
   if (item.notes) detail.append(element("span", item.notes, "notes"));
   const quantity = element("span", item.quantity.toLocaleString(), "quantity");
   quantity.append(element("small", quantityLabel));
+  row.append(detail, quantity, controls);
+  return row;
+}
+
+function inventoryActions(item, openItem, moveItem, location = "") {
+  const label = item.name + (location ? " in " + location : "");
   const edit = element("button", "Edit", "btn");
   edit.type = "button";
-  edit.setAttribute("aria-label", "Edit " + item.name);
+  edit.setAttribute("aria-label", "Edit " + label);
   edit.addEventListener("click", () => openItem(item));
   const actions = element("div", null, "row-actions");
   actions.append(edit);
   if (moveItem) {
     const move = element("button", "Move", "btn");
     move.type = "button";
-    move.setAttribute("aria-label", "Move " + item.name);
+    move.setAttribute("aria-label", "Move " + label);
     move.addEventListener("click", () => moveItem(item));
     actions.append(move);
   }
-  row.append(detail, quantity, actions);
-  return row;
+  return actions;
 }
 
 function openDialog(dialog, trigger = document.activeElement) {
