@@ -88,6 +88,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
 .band{position:absolute;inset-inline:0;bottom:10px;height:11px;border-block:2px solid #713b24;background:#f1c279}.eye{position:absolute;top:13px;left:6px;width:4px;height:6px;background:#2b1710;border-radius:50%;animation:blink 5s infinite}.eye+.eye{left:16px;animation-delay:.12s}.smile{position:absolute;top:19px;left:9px;width:8px;height:7px;border-bottom:2px solid #2b1710;border-radius:50%}@keyframes blink{0%,89%,95%,100%{transform:scaleY(1)}92%{transform:scaleY(.13)}}
 @media(prefers-reduced-motion:reduce){.eye{animation:none}}
 .list{list-style:none;padding:0;margin:0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:15px;padding:13px 20px}.list li+li{border-top:1px solid var(--line)}.row-actions{display:flex;gap:6px}.list strong,.list small,.notes{display:block;overflow-wrap:anywhere}.list small,.notes{color:var(--muted)}.notes{font-size:.83rem;white-space:pre-wrap}.quantity{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.quantity small{display:inline;font-weight:400}
+.cigar-sort{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--muted);font-size:.85rem}
+.cigar-sort select{border:1px solid var(--control-line);border-radius:7px;background:var(--field);color:var(--ink);padding:4px 8px}
 .cigar-breakdown{grid-column:1/-1;color:var(--muted);font-size:.85rem}
 .cigar-breakdown summary{width:fit-content;cursor:pointer;color:var(--accent)}
 .cigar-location{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding-top:8px}
@@ -114,6 +116,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <section aria-labelledby="humidors-heading"><div class="section-heading humidors-heading"><h2 id="humidors-heading">My humidors</h2><div class="inventory-tools"><button class="btn" type="button" id="show-all-cigars" aria-controls="inventory-list" aria-pressed="false">All cigars</button><button class="btn primary" type="button" id="add-humidor">+ Add humidor</button></div></div><div class="humidors" id="humidors"></div></section>
 <section class="inventory" aria-labelledby="inventory-title">
 <div class="section-heading"><h3 class="inventory-title" id="inventory-title"></h3><div class="inventory-tools"><button class="btn" type="button" id="rename">Rename</button><button class="btn primary" type="button" id="add-inventory">+ Add cigar</button></div></div>
+<div class="cigar-sort"><label for="cigar-sort">Sort by</label><select id="cigar-sort"><option value="name">Cigar name</option><option value="brand">Brand</option></select></div>
 <ul class="list" id="inventory-list"></ul>
 <div class="empty" id="empty"><h3 id="cigar-empty-title">This humidor is empty</h3><p>Add a cigar to start tracking your collection.</p></div>
 </section>
@@ -174,7 +177,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <script>
 const key = "cigar-ledger-v1";
 const get = (id) => document.getElementById(id);
-const cigarNameOrder = new Intl.Collator("en", { sensitivity: "base" });
+const cigarOrder = new Intl.Collator("en", { sensitivity: "base" });
 const initial = { names: Array.from({ length: 4 }, (_, i) => "Humidor " + (i + 1)), cigars: [], bourbons: [] };
 let state = initial;
 let browserInventory;
@@ -231,9 +234,18 @@ function render() {
   get("rename").hidden = showAllCigars;
   get("inventory-title").textContent = showAllCigars ? "All cigars" : state.names[selected];
   get("cigar-empty-title").textContent = showAllCigars ? "No cigars in your humidors" : "This humidor is empty";
+  const sortByBrand = get("cigar-sort").value === "brand";
   const cigars = state.cigars
     .filter((cigar) => showAllCigars || cigar.humidor === selected)
-    .sort((a, b) => cigarNameOrder.compare(a.name, b.name));
+    .sort((a, b) => {
+      if (sortByBrand) {
+        const firstBrand = a.brand?.trim() ?? "";
+        const secondBrand = b.brand?.trim() ?? "";
+        const brandOrder = Number(!firstBrand) - Number(!secondBrand) || cigarOrder.compare(firstBrand, secondBrand);
+        if (brandOrder) return brandOrder;
+      }
+      return cigarOrder.compare(a.name, b.name);
+    });
   get("empty").hidden = cigars.length > 0;
   const rows = showAllCigars ? groupedCigarRows(cigars) : cigars.map(cigarRow);
   list.replaceChildren(...rows);
@@ -405,6 +417,7 @@ function appendHumidorTab(index) {
   tabs.append(tab);
   return tab;
 }
+get("cigar-sort").addEventListener("change", render);
 get("show-all-cigars").addEventListener("click", () => {
   showAllCigars = !showAllCigars;
   render();
