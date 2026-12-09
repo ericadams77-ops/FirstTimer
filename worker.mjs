@@ -46,9 +46,9 @@ header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display
 .hero-copy{max-width:410px}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:#edbc82;margin:0 0 10px}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45rem,5.25vw,4.25rem);font-weight:400;line-height:1;text-wrap:balance;letter-spacing:-.055em}h2{font-size:2rem;font-weight:500;letter-spacing:-.035em}h3{font-size:1.3rem;line-height:1.15}.hero-copy p:last-child{margin-top:16px;color:#f1ded0}
 .dashboard{margin:27px 0 32px;padding:18px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px}.stat{display:grid;gap:4px;padding:0 clamp(11px,3vw,26px)}.stat+.stat{border-left:1px solid var(--line)}.stat span{color:var(--muted);font-size:.76rem;font-weight:650}.stat strong{font:500 clamp(1.55rem,4vw,2rem)/1 Georgia,serif}
-.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.humidors-heading{flex-wrap:wrap}
 .humidors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.humidor{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);padding:15px 12px}.humidor:hover{background:var(--raised)}.humidor[aria-pressed=true]{border-color:var(--accent);background:var(--raised);box-shadow:inset 0 0 0 1px var(--accent)}.humidor strong,.humidor small{display:block;overflow-wrap:anywhere}.humidor small{color:var(--muted);font-size:.8rem}
+.humidor{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);padding:15px 12px}.humidor:hover{background:var(--raised)}#show-all-cigars[aria-pressed=true],.humidor[aria-pressed=true]{border-color:var(--accent);background:var(--raised);box-shadow:inset 0 0 0 1px var(--accent)}.humidor strong,.humidor small{display:block;overflow-wrap:anywhere}.humidor small{color:var(--muted);font-size:.8rem}
 .box-icon{position:relative;width:30px;height:20px;border-radius:4px;border:2px solid #bd865e;background:#4e3022}.box-icon::before{content:"";position:absolute;left:0;right:0;top:5px;border-top:2px solid #bd865e}.box-icon::after{content:"";position:absolute;width:7px;height:5px;top:4px;left:9px;border-radius:2px;background:#bd865e}
 .cabinet-icon{width:22px;height:29px;margin-inline:4px}
 .cabinet-icon::before{left:3px;right:6px;top:6px;border:0;height:2px;background:#bd865e;box-shadow:0 6px #bd865e,0 12px #bd865e}
@@ -107,11 +107,11 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <div class="stat"><span>Humidors</span><strong id="humidor-total">4</strong></div>
 <div class="stat"><span>Bourbon bottles</span><strong id="bourbon-total">0</strong></div>
 </div>
-<section aria-labelledby="humidors-heading"><div class="section-heading"><h2 id="humidors-heading">My humidors</h2><button class="btn primary" type="button" id="add-humidor">+ Add humidor</button></div><div class="humidors" id="humidors"></div></section>
+<section aria-labelledby="humidors-heading"><div class="section-heading humidors-heading"><h2 id="humidors-heading">My humidors</h2><div class="inventory-tools"><button class="btn" type="button" id="show-all-cigars" aria-controls="inventory-list" aria-pressed="false">All cigars</button><button class="btn primary" type="button" id="add-humidor">+ Add humidor</button></div></div><div class="humidors" id="humidors"></div></section>
 <section class="inventory" aria-labelledby="inventory-title">
 <div class="section-heading"><h3 class="inventory-title" id="inventory-title"></h3><div class="inventory-tools"><button class="btn" type="button" id="rename">Rename</button><button class="btn primary" type="button" id="add-inventory">+ Add cigar</button></div></div>
 <ul class="list" id="inventory-list"></ul>
-<div class="empty" id="empty"><h3>This humidor is empty</h3><p>Add a cigar to start tracking what’s inside.</p></div>
+<div class="empty" id="empty"><h3 id="cigar-empty-title">This humidor is empty</h3><p>Add a cigar to start tracking your collection.</p></div>
 </section>
 <section class="inventory" aria-labelledby="bourbon-title">
 <div class="section-heading"><h2 class="inventory-title" id="bourbon-title">Bourbon</h2><button class="btn primary" type="button" id="add-bourbon">+ Add bourbon</button></div>
@@ -177,6 +177,7 @@ let browserInventory;
 let ready = false;
 let saving = false;
 let selected = 0;
+let showAllCigars = false;
 let humidorTarget = null;
 let humidorRequestId;
 let editing = null;
@@ -218,17 +219,21 @@ function render() {
   get("humidor-total").textContent = state.names.length.toLocaleString();
   state.names.forEach((name, index) => {
     const tab = tabs.children[index] ?? appendHumidorTab(index);
-    tab.setAttribute("aria-pressed", String(index === selected));
+    tab.setAttribute("aria-pressed", String(!showAllCigars && index === selected));
     tab.querySelector("strong").textContent = name;
     tab.querySelector("small").textContent = counts[index] + (counts[index] === 1 ? " cigar" : " cigars");
   });
-  get("inventory-title").textContent = state.names[selected];
+  get("show-all-cigars").setAttribute("aria-pressed", String(showAllCigars));
+  get("rename").hidden = showAllCigars;
+  get("inventory-title").textContent = showAllCigars ? "All cigars" : state.names[selected];
+  get("cigar-empty-title").textContent = showAllCigars ? "No cigars in your humidors" : "This humidor is empty";
   const cigars = state.cigars
-    .filter((cigar) => cigar.humidor === selected)
+    .filter((cigar) => showAllCigars || cigar.humidor === selected)
     .sort((a, b) => cigarNameOrder.compare(a.name, b.name));
   get("empty").hidden = cigars.length > 0;
   list.replaceChildren(...cigars.map((cigar) =>
-    inventoryRow(cigar, [cigar.brand, cigar.vitola], " on hand", openCigar, openMove)
+    inventoryRow(cigar, [cigar.brand, cigar.vitola, showAllCigars ? state.names[cigar.humidor] : ""],
+      " on hand", openCigar, openMove)
   ));
   const bourbons = state.bourbons;
   get("bourbon-total").textContent = bourbons.reduce((sum, item) => sum + item.quantity, 0).toLocaleString();
@@ -348,6 +353,7 @@ function appendHumidorTab(index) {
   tab.append(icon, label);
   tab.addEventListener("click", () => {
     selected = index;
+    showAllCigars = false;
     render();
   });
   tab.title = "Right-click to rename this humidor";
@@ -358,6 +364,10 @@ function appendHumidorTab(index) {
   tabs.append(tab);
   return tab;
 }
+get("show-all-cigars").addEventListener("click", () => {
+  showAllCigars = !showAllCigars;
+  render();
+});
 get("add-inventory").addEventListener("click", () => openCigar());
 for (const dialog of [cigarDialog, humidorDialog, bourbonDialog, moveDialog]) {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
