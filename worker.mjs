@@ -170,6 +170,7 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <script>
 const key = "cigar-ledger-v1";
 const get = (id) => document.getElementById(id);
+const cigarNameOrder = new Intl.Collator("en", { sensitivity: "base" });
 const initial = { names: Array.from({ length: 4 }, (_, i) => "Humidor " + (i + 1)), cigars: [], bourbons: [] };
 let state = initial;
 let browserInventory;
@@ -222,7 +223,9 @@ function render() {
     tab.querySelector("small").textContent = counts[index] + (counts[index] === 1 ? " cigar" : " cigars");
   });
   get("inventory-title").textContent = state.names[selected];
-  const cigars = state.cigars.filter((cigar) => cigar.humidor === selected);
+  const cigars = state.cigars
+    .filter((cigar) => cigar.humidor === selected)
+    .sort((a, b) => cigarNameOrder.compare(a.name, b.name));
   get("empty").hidden = cigars.length > 0;
   list.replaceChildren(...cigars.map((cigar) =>
     inventoryRow(cigar, [cigar.brand, cigar.vitola], " on hand", openCigar, openMove)
