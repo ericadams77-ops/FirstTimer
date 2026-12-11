@@ -101,7 +101,7 @@ header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display
 }
 .hero-copy{position:relative;max-width:410px}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:#edbc82;margin:0 0 10px}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45rem,5.25vw,4.25rem);font-weight:400;line-height:1;text-wrap:balance;letter-spacing:-.055em}h2{font-size:2rem;font-weight:500;letter-spacing:-.035em}h3{font-size:1.3rem;line-height:1.15}.hero-copy p:last-child{margin-top:16px;color:#f1ded0}
-.dashboard{margin:27px 0 32px;padding:18px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px}.stat{display:grid;gap:4px;padding:0 clamp(11px,3vw,26px)}.stat+.stat{border-left:1px solid var(--line)}.stat span{color:var(--muted);font-size:.76rem;font-weight:650}.stat strong{font:500 clamp(1.55rem,4vw,2rem)/1 Georgia,serif}
+.dashboard{margin:27px 0 32px;padding:18px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px}.stat{display:grid;gap:4px;padding:0 clamp(11px,3vw,26px)}.stat+.stat{border-left:1px solid var(--line)}.stat span{color:var(--muted);font-size:.76rem;font-weight:650}.stat strong{font:500 clamp(1.55rem,4vw,2rem)/1 Georgia,serif}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.humidors-heading{flex-wrap:wrap}
 .humidors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .humidor{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);padding:15px 12px}.humidor:hover{background:var(--raised)}#show-all-cigars[aria-pressed=true],.humidor[aria-pressed=true]{border-color:var(--accent);background:var(--raised);box-shadow:inset 0 0 0 1px var(--accent)}.humidor strong,.humidor small{display:block;overflow-wrap:anywhere}.humidor small{color:var(--muted);font-size:.8rem}
@@ -234,7 +234,6 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 </button></section>
 <div class="dashboard" aria-label="Collection totals">
 <div class="stat"><span>Cigars on hand</span><strong id="cigar-total">0</strong></div>
-<div class="stat"><span>Inventory entries</span><strong id="entry-total">0</strong></div>
 <div class="stat"><span>Humidors</span><strong id="humidor-total">4</strong></div>
 <div class="stat"><span>Bourbon bottles</span><strong id="bourbon-total">0</strong></div>
 </div>
@@ -347,7 +346,6 @@ function render() {
   const counts = state.names.map(() => 0);
   for (const cigar of state.cigars) counts[cigar.humidor] += cigar.quantity;
   get("cigar-total").textContent = counts.reduce((sum, count) => sum + count, 0).toLocaleString();
-  get("entry-total").textContent = state.cigars.length.toLocaleString();
   get("humidor-total").textContent = state.names.length.toLocaleString();
   state.names.forEach((name, index) => {
     const tab = tabs.children[index] ?? appendHumidorTab(index);
