@@ -620,37 +620,55 @@ humidorForm.addEventListener("submit", (event) => {
 const mascot = get("cigar-mascot");
 const mascotHat = mascot.querySelector(".mascot-hat");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let mascotAnimation;
-let hatAnimation;
+let danceAnimations = [];
+const moonwalkDuration = 1940;
+
 mascot.addEventListener("click", () => {
-  mascotAnimation?.cancel();
-  hatAnimation?.cancel();
+  danceAnimations.forEach((animation) => animation.cancel());
   if (reducedMotion.matches) {
-    mascotAnimation = mascot.animate({ filter: ["brightness(1)", "brightness(1.3)", "brightness(1)"] }, 200);
+    danceAnimations = [mascot.animate({ filter: ["brightness(1)", "brightness(1.3)", "brightness(1)"] }, 200)];
     return;
   }
-  mascotAnimation = mascot.animate([
-    { translate: "0 0", rotate: "0deg", easing: "ease-out" },
-    { translate: "0 -34px", rotate: "10deg", offset: 0.18, easing: "ease-in" },
-    { translate: "0 0", rotate: "0deg", offset: 0.34, easing: "ease-out" },
-    { translate: "-15px -10px", rotate: "-12deg", offset: 0.49, easing: "ease-in" },
-    { translate: "-19px 0", rotate: "-6deg", offset: 0.59, easing: "ease-out" },
-    { translate: "7px -12px", rotate: "13deg", offset: 0.74, easing: "ease-in" },
-    { translate: "8px 0", rotate: "7deg", offset: 0.84, easing: "ease-out" },
-    { translate: "0 -5px", rotate: "-4deg", offset: 0.93, easing: "ease-in" },
-    { translate: "0 0", rotate: "0deg" },
-  ], 1160);
-  hatAnimation = mascotHat.animate([
-    { translate: "0 0", rotate: "0deg" },
-    { translate: "2px -12px", rotate: "22deg", offset: 0.20, easing: "ease-in" },
-    { translate: "0 0", rotate: "0deg", offset: 0.37 },
-    { translate: "-3px -7px", rotate: "-15deg", offset: 0.52 },
-    { translate: "0 0", rotate: "0deg", offset: 0.64 },
-    { translate: "3px -9px", rotate: "17deg", offset: 0.77 },
-    { translate: "0 0", rotate: "0deg", offset: 0.90 },
-    { translate: "0 -3px", rotate: "-6deg", offset: 0.95 },
-    { translate: "0 0", rotate: "0deg" },
-  ], 1160);
+
+  // The body glides backward as each planted foot travels forward relative to it.
+  const glide = mascot.animate([
+    { translate: "0 0", rotate: "0deg", offset: 0 },
+    { translate: "0 0", rotate: "5deg", offset: .09 },
+    { translate: "-60px 0", rotate: "5deg", offset: .74, easing: "ease-out" },
+    { translate: "-29px -25px", rotate: "-9deg", offset: .86, easing: "ease-in" },
+    { translate: "0 0", rotate: "4deg", offset: .96 },
+    { translate: "0 0", rotate: "0deg", offset: 1 },
+  ], moonwalkDuration);
+
+  const steps = { offset: [0, .09, .17, .25, .33, .41, .49, .57, .65, .74, .86, 1] };
+  const leftLeg = mascot.querySelector(".mascot-leg-left").animate({
+    ...steps,
+    translate: ["0 0", "-7px 0", "0 0", "7px 0", "0 -5px", "-7px -2px", "0 0", "7px 0", "0 -5px", "-7px 0", "-3px -5px", "0 0"],
+    rotate: ["0deg", "0deg", "0deg", "-5deg", "28deg", "12deg", "0deg", "-5deg", "28deg", "12deg", "27deg", "0deg"],
+  }, moonwalkDuration);
+  const rightLeg = mascot.querySelector(".mascot-leg-right").animate({
+    ...steps,
+    translate: ["0 0", "7px -3px", "0 -5px", "-7px 0", "0 0", "7px 0", "0 -5px", "-7px 0", "0 0", "7px 0", "5px -7px", "0 0"],
+    rotate: ["0deg", "-15deg", "-25deg", "-9deg", "0deg", "5deg", "-25deg", "-9deg", "0deg", "5deg", "-28deg", "0deg"],
+  }, moonwalkDuration);
+
+  const armBeats = [0, 13, 25, 4, -18, 3, 25, 4, -18, 3, -27, 0];
+  const arms = [".mascot-arm-left", ".mascot-arm-right"].map((selector, index) =>
+    mascot.querySelector(selector).animate({
+      ...steps,
+      rotate: armBeats.map((angle) => (index === 0 ? angle : -angle) + "deg"),
+    }, moonwalkDuration)
+  );
+  const hat = mascotHat.animate([
+    { translate: "0 0", rotate: "0deg", offset: 0 },
+    { translate: "1px -3px", rotate: "8deg", offset: .12 },
+    { translate: "0 0", rotate: "-4deg", offset: .34 },
+    { translate: "1px -3px", rotate: "7deg", offset: .53 },
+    { translate: "0 0", rotate: "-3deg", offset: .74 },
+    { translate: "3px -10px", rotate: "19deg", offset: .86 },
+    { translate: "0 0", rotate: "0deg", offset: 1 },
+  ], moonwalkDuration);
+  danceAnimations = [glide, leftLeg, rightLeg, ...arms, hat];
 });
 
 const importButton = get("import-inventory");
