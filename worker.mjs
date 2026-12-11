@@ -109,16 +109,14 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
   content:"";position:absolute;top:2px;left:4px;width:1px;height:4px;
   border-radius:1px;background:#b59777;box-shadow:3px 0 #b59777
 }
-.mascot-leg::after{content:"";position:absolute;border:1px solid #39241b}
-.mascot-leg{top:69px;width:4px;height:13px;transform-origin:top center}
-.mascot-leg::after{
-  bottom:-3px;width:14px;height:7px;border-radius:7px 6px 3px 3px;
+.mascot-leg{top:69px;width:4px;height:13px;transform-origin:center bottom}
+.mascot-leg-left{left:7px}
+.mascot-leg-right{right:7px}
+.mascot-shoe{
+  position:absolute;bottom:-3px;left:-3px;width:15px;height:7px;
+  border:1px solid #39241b;border-radius:3px 8px 4px 3px;transform-origin:right bottom;
   background:#302421;box-shadow:inset 0 -2px #e7c08e
 }
-.mascot-leg-left{left:7px;transform:rotate(14deg)}
-.mascot-leg-left::after{right:-2px}
-.mascot-leg-right{right:7px;transform:rotate(-10deg)}
-.mascot-leg-right::after{left:-2px}
 .mascot-foot{
   position:absolute;z-index:1;bottom:-2px;inset-inline:-1px;height:11px;
   border:1px solid #412218;border-radius:50%;
@@ -172,7 +170,8 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <section class="hero" aria-labelledby="page-title"><div class="christmas-lights" aria-hidden="true">${"<span></span>".repeat(16)}</div><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot dance"><i class="mascot-hat santa-hat" aria-hidden="true"><span class="santa-hat-pom"></span></i><i class="mascot-foot"></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
 <span class="mascot-arm mascot-arm-left"><span class="mascot-glove"></span></span>
 <span class="mascot-arm mascot-arm-right"><span class="mascot-glove"></span></span>
-<i class="mascot-leg mascot-leg-left"></i><i class="mascot-leg mascot-leg-right"></i>
+<span class="mascot-leg mascot-leg-left"><span class="mascot-shoe"></span></span>
+<span class="mascot-leg mascot-leg-right"><span class="mascot-shoe"></span></span>
 </button></section>
 <div class="dashboard" aria-label="Collection totals">
 <div class="stat"><span>Cigars on hand</span><strong id="cigar-total">0</strong></div>
@@ -621,7 +620,10 @@ const mascot = get("cigar-mascot");
 const mascotHat = mascot.querySelector(".mascot-hat");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let danceAnimations = [];
-const moonwalkDuration = 1940;
+const moonwalkDuration = 2400;
+// Each glide moves the body 22px left while the supporting toe moves 22px right relative to it.
+// During the short pauses, both shoes stay in place as the heels swap roles.
+const moonwalkOffsets = [0, .10, .27, .30, .47, .50, .67, .70, .87, .91, .95, .951, 1];
 
 mascot.addEventListener("click", () => {
   danceAnimations.forEach((animation) => animation.cancel());
@@ -630,45 +632,37 @@ mascot.addEventListener("click", () => {
     return;
   }
 
-  // The body glides backward as each planted foot travels forward relative to it.
-  const glide = mascot.animate([
-    { translate: "0 0", rotate: "0deg", offset: 0 },
-    { translate: "0 0", rotate: "5deg", offset: .09 },
-    { translate: "-60px 0", rotate: "5deg", offset: .74, easing: "ease-out" },
-    { translate: "-29px -25px", rotate: "-9deg", offset: .86, easing: "ease-in" },
-    { translate: "0 0", rotate: "4deg", offset: .96 },
-    { translate: "0 0", rotate: "0deg", offset: 1 },
-  ], moonwalkDuration);
-
-  const steps = { offset: [0, .09, .17, .25, .33, .41, .49, .57, .65, .74, .86, 1] };
-  const leftLeg = mascot.querySelector(".mascot-leg-left").animate({
-    ...steps,
-    translate: ["0 0", "-7px 0", "0 0", "7px 0", "0 -5px", "-7px -2px", "0 0", "7px 0", "0 -5px", "-7px 0", "-3px -5px", "0 0"],
-    rotate: ["0deg", "0deg", "0deg", "-5deg", "28deg", "12deg", "0deg", "-5deg", "28deg", "12deg", "27deg", "0deg"],
-  }, moonwalkDuration);
-  const rightLeg = mascot.querySelector(".mascot-leg-right").animate({
-    ...steps,
-    translate: ["0 0", "7px -3px", "0 -5px", "-7px 0", "0 0", "7px 0", "0 -5px", "-7px 0", "0 0", "7px 0", "5px -7px", "0 0"],
-    rotate: ["0deg", "-15deg", "-25deg", "-9deg", "0deg", "5deg", "-25deg", "-9deg", "0deg", "5deg", "-28deg", "0deg"],
+  const glide = mascot.animate({
+    offset: moonwalkOffsets,
+    translate: [0, 0, -22, -22, -44, -44, -66, -66, -88, -88, -88, 0, 0].map((x) => x + "px 0"),
+    opacity: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1],
   }, moonwalkDuration);
 
-  const armBeats = [0, 13, 25, 4, -18, 3, 25, 4, -18, 3, -27, 0];
-  const arms = [".mascot-arm-left", ".mascot-arm-right"].map((selector, index) =>
-    mascot.querySelector(selector).animate({
-      ...steps,
-      rotate: armBeats.map((angle) => (index === 0 ? angle : -angle) + "deg"),
-    }, moonwalkDuration)
-  );
-  const hat = mascotHat.animate([
-    { translate: "0 0", rotate: "0deg", offset: 0 },
-    { translate: "1px -3px", rotate: "8deg", offset: .12 },
-    { translate: "0 0", rotate: "-4deg", offset: .34 },
-    { translate: "1px -3px", rotate: "7deg", offset: .53 },
-    { translate: "0 0", rotate: "-3deg", offset: .74 },
-    { translate: "3px -10px", rotate: "19deg", offset: .86 },
-    { translate: "0 0", rotate: "0deg", offset: 1 },
-  ], moonwalkDuration);
-  danceAnimations = [glide, leftLeg, rightLeg, ...arms, hat];
+  const feet = [
+    { side: "left", x: [0, -11, 11, 11, -11, -11, 11, 11, -11, -11, -11, 0, 0], heel: [0, 42, 42, 0, 0, 42, 42, 0, 0, 0, 0, 0, 0] },
+    { side: "right", x: [0, 11, -11, -11, 11, 11, -11, -11, 11, 11, 11, 0, 0], heel: [0, 0, 0, 42, 42, 0, 0, 42, 42, 0, 0, 0, 0] },
+  ];
+  const footwork = feet.flatMap(({ side, x, heel }) => {
+    const leg = mascot.querySelector(".mascot-leg-" + side);
+    return [
+      leg.animate({ offset: moonwalkOffsets, translate: x.map((position) => position + "px 0") }, moonwalkDuration),
+      leg.querySelector(".mascot-shoe").animate({ offset: moonwalkOffsets, rotate: heel.map((degrees) => degrees + "deg") }, moonwalkDuration),
+    ];
+  });
+
+  const arms = [
+    { side: "left", swing: [0, -18, 16, 13, -20, -16, 18, 14, -16, 0, 0, 0, 0] },
+    { side: "right", swing: [0, 14, -20, -16, 17, 13, -18, -13, 19, 0, 0, 0, 0] },
+  ].map(({ side, swing }) => mascot.querySelector(".mascot-arm-" + side).animate({
+    offset: moonwalkOffsets,
+    rotate: swing.map((angle) => angle + "deg"),
+  }, moonwalkDuration));
+  const hat = mascotHat.animate({
+    offset: moonwalkOffsets,
+    translate: [0, -3, 0, -2, 0, -2, 0, -2, 0, 0, 0, 0, 0].map((y) => "0 " + y + "px"),
+    rotate: [0, 8, -6, 5, -7, 5, -7, 6, -5, 0, 0, 0, 0].map((angle) => angle + "deg"),
+  }, moonwalkDuration);
+  danceAnimations = [glide, ...footwork, ...arms, hat];
 });
 
 const importButton = get("import-inventory");
