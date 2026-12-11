@@ -56,7 +56,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
 .inventory{margin:23px 0 32px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.inventory .section-heading{margin:0;padding:17px 20px;border-bottom:1px solid var(--line)}.inventory-title{font-size:1.625rem;font-weight:700;line-height:1.15;letter-spacing:normal;overflow-wrap:anywhere}.inventory-tools{display:flex;gap:7px;flex-shrink:0}
 .empty{text-align:center;padding:27px 15px 33px}.empty p{color:var(--muted);margin:5px 0 12px;font-size:.9rem}
 .mascot{
-  position:absolute;right:34px;bottom:29px;width:38px;height:76px;padding:0;
+  position:absolute;right:41px;bottom:29px;width:38px;height:76px;padding:0;
   border:2px solid #3d2117;border-radius:15px 15px 8px 8px;
   background:
     repeating-linear-gradient(154deg,transparent 0 14px,#49241735 15px 16px,#ffd69822 17px,transparent 18px),
@@ -64,7 +64,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
   box-shadow:inset 0 2px 0 #edbb8270,0 3px 7px #10070488
 }
 .mascot::before{content:"";position:absolute;inset:-7px}
-.mascot-arm,.mascot-leg{position:absolute;background:#573426;border-radius:5px;box-shadow:0 0 0 1px #e3a66e}
+.mascot-leg{position:absolute;background:#573426;border-radius:5px;box-shadow:0 0 0 1px #e3a66e}
 .mascot-hat{position:absolute;top:-14px;left:3px;width:29px;height:17px;transform:rotate(-7deg)}
 .mascot-hat::before,.mascot-hat::after{content:"";position:absolute;border:1px solid #531014}
 .mascot-hat::before{top:0;left:4px;width:20px;height:15px;border-radius:10px 10px 3px 3px;background:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAiCAYAAAAZHFoXAAAACXBIWXMAAAKcAAACnAHJLsDNAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAABABJREFUWIXNmF9olWUcxz+bZ3NbydRsK9lFloSBM4jZoLREKML0IhB20a0XRRcRVBQR5E0kROWFBGF/b7qoKA3SIEXUtD9WMssyrTQ2LJeb5r81t326+L2D0zrnvO85O6f2hYdzOM/5Pc/39z7P83u/z7dOpYqYD9wOdANdQDswB5gLjAB/Jq0f+A74Fvg6aeOVTFhXhQRagR7gfmAZUF/BGKeA7cAW4EPgcuZItdI2R12vnrG66FefVtuz8KiEeL36oDpUZeKTcU59Up1ZzQQWqntrTHwyjqkrinEq5wysAd4CZpextweA34ELwBhQBzQAVwLXAU0ZxxkFHgdenNyRNYHHgA0JgbSJDhAV5XrgmuT3c0kbIQ59KyDwC1GR5gKdGXi8BqxLYgMZts2zGZZ5RN2jnki+b1cfVrvV2QXGzKmL1B71FbVPPWpsz7GUuV7KHyuN/DMZyB9Xj6gX1Y1qR8qYxQrDanWXetjY96XwaJYEHshA/kv1rLpDnV8B8UJtjfqT+nmJeYeNFSyawGp1NIV8r/HUN6gzqkR+os1Td6oHS8y/S60rFNylnk8hf0odVF+oMvH81mLpVVC9e3IVugHYm1c9iuHTpKrcS4UaJiPagCUl+o/nJ9AB7AYWpAzaB8wDbgZ+nCrDqSKXfC4gxFQaeYBjwMdMA/IQynEpsB+4MWNME/B2zRiViXrgCUK3Z0UO6K0NnfJRD3xC7P2sGnyY0DbTAjngZaARuII48Q0pMePAVcDF2lLLhonb00ZgEyHERlNiFhFKclogl/f9deLpXgbuKBHTBtwG7Kkhr8woJKcfAtYCK0rEDQC3EO+E/xW5Ar9tItyFHHFJL4SrgfeAuwiXoRZoB9YTd4VC+BV4qpgOqVNfVfelaJED6rU10EE96h8l5h1UT6rLSw3SoH6g7k9JYiCZsK4KxLvVbSnzjaqfqVtNuQ9gOAJbTVeFJv+5L0m8HNL16krjFpeGcXW3Yb20abZLfRPwDlF9bs2wdweAj4AdwCHgCHApr7+ZkC2dwJ3AKuLMpWGMUMpLkrhDkP1S3wS8D7RQusQWwzCRRAsws4L488D3ROKrgH0THeXYKs3Am0R16ErI/BfoBWYRK7CGUAoXCIejsRwf8xLhge4EfiNZwhriNPGy7AS+IgzjH4DlhGH8HLC5UnN3GbAZOEsYXVmleBb0AT8TqzxEvFi35PUvJfyke4DxqbjTzcngjxBPaxC4iTjs5eIkcJQwvBYDJ4DngTf4ZwH4F6phrzcR1vpaYCVhlfcnE88g3uiNxOEdAf4iBOMYcY46iCo0RFjr7wLbSBeVVUsgH61ElVqctIXE/XkW4YfmgDNJOw0cBg4C3wBfEAmWhb8BfmbPatVIeDgAAAAASUVORK5CYII=") center 65%/10px auto no-repeat,linear-gradient(145deg,#ee3c44,#b00919)}
@@ -83,16 +83,33 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45re
   position:absolute;right:0;top:13px;width:9px;height:9px;
   border:1px solid #b5aba5;border-radius:50%;background:#fff7e9
 }
-.mascot-arm{top:31px;width:17px;height:4px}
-.mascot-arm::after,.mascot-leg::after{content:"";position:absolute;border:1px solid #39241b}
-.mascot-arm::after{
-  width:10px;height:9px;top:-3px;border-radius:50% 50% 45% 45%;
-  background:#fff1d5;box-shadow:inset -2px -1px #ccab85
+.mascot-arm{
+  position:absolute;top:26px;width:22px;height:17px;
+  border-left:4px solid #d99a69;border-bottom:4px solid #d99a69;
+  border-bottom-left-radius:13px;filter:drop-shadow(0 1px 0 #48271b)
 }
-.mascot-arm-left{left:-15px;transform:rotate(31deg);transform-origin:right center}
-.mascot-arm-left::after{left:-4px}
-.mascot-arm-right{right:-15px;transform:rotate(-31deg);transform-origin:left center}
-.mascot-arm-right::after{right:-4px}
+.mascot-arm-left{left:-19px;transform:rotate(-12deg);transform-origin:right bottom}
+.mascot-arm-right{right:-19px;transform:scaleX(-1) rotate(-7deg);transform-origin:center}
+.mascot-arm::after{
+  content:"";position:absolute;left:-6px;top:1px;width:8px;height:5px;
+  border:1px solid #60472f;border-radius:2px;background:#eac69b
+}
+.mascot-glove{
+  position:absolute;top:-11px;left:-10px;width:15px;height:13px;
+  border:1px solid #573c29;border-radius:6px 7px 5px 6px;
+  background:linear-gradient(155deg,#fffbeb 24%,#f1dcbb 73%,#d2ad83);
+  transform:rotate(-13deg)
+}
+.mascot-glove::before{
+  content:"";position:absolute;right:-4px;bottom:0;width:6px;height:7px;
+  border:1px solid #573c29;border-left:0;border-radius:0 5px 5px 0;
+  background:#f6e4c9;transform:rotate(-23deg)
+}
+.mascot-glove::after{
+  content:"";position:absolute;top:2px;left:4px;width:1px;height:4px;
+  border-radius:1px;background:#b59777;box-shadow:3px 0 #b59777
+}
+.mascot-leg::after{content:"";position:absolute;border:1px solid #39241b}
 .mascot-leg{top:69px;width:4px;height:13px;transform-origin:top center}
 .mascot-leg::after{
   bottom:-3px;width:14px;height:7px;border-radius:7px 6px 3px 3px;
@@ -153,7 +170,8 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar and Bourbon Ledger</div></div></header>
 <main class="shell">
 <section class="hero" aria-labelledby="page-title"><div class="christmas-lights" aria-hidden="true">${"<span></span>".repeat(16)}</div><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot dance"><i class="mascot-hat santa-hat" aria-hidden="true"><span class="santa-hat-pom"></span></i><i class="mascot-foot"></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
-<i class="mascot-arm mascot-arm-left"></i><i class="mascot-arm mascot-arm-right"></i>
+<span class="mascot-arm mascot-arm-left"><span class="mascot-glove"></span></span>
+<span class="mascot-arm mascot-arm-right"><span class="mascot-glove"></span></span>
 <i class="mascot-leg mascot-leg-left"></i><i class="mascot-leg mascot-leg-right"></i>
 </button></section>
 <div class="dashboard" aria-label="Collection totals">
