@@ -1,6 +1,15 @@
 import { heroImage } from "./hero.mjs";
 import { inventory } from "./inventory.mjs";
 
+const snowflakes = Array.from({ length: 30 }, (_, i) => {
+  const x = (i * 37 + 4) % 100;
+  const restingY = (i * 23 + 8) % 100;
+  const duration = 7 + (i * 3 % 7);
+  const delay = -(restingY / 100 * duration).toFixed(2);
+  const size = 2 + i % 4;
+  return `<span style="--x:${x}%;--resting-y:${restingY}%;--fall:${duration}s;--delay:${delay}s;--size:${size}px"></span>`;
+}).join("");
+
 const page = `<!doctype html>
 <html lang="en">
 <head>
@@ -43,7 +52,45 @@ header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display
 @media(max-width:820px){.christmas-lights span:nth-child(n+13){display:none}}
 @media(max-width:540px){.christmas-lights span:nth-child(n+9){display:none}}
 @media(prefers-reduced-motion:reduce){.christmas-lights span{animation:none}}
-.hero-copy{max-width:410px}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:#edbc82;margin:0 0 10px}
+.winter-snowfall,.winter-ground{position:absolute;pointer-events:none}
+.winter-snowfall{inset:0;overflow:hidden}
+.winter-snowfall span{
+  position:absolute;left:var(--x);top:var(--resting-y);width:var(--size);height:var(--size);
+  border-radius:50%;background:#f5f9ff;opacity:.65;
+  animation:banner-snowfall var(--fall) var(--delay) linear infinite
+}
+@keyframes banner-snowfall{
+  from{top:-3%;transform:translateX(-7px)}
+  to{top:103%;transform:translateX(13px)}
+}
+@media(prefers-reduced-motion:reduce){.winter-snowfall span{animation:none}}
+.winter-ground{inset:auto 0 0;height:clamp(38px,5.5vw,66px)}
+.winter-ground::after{
+  content:"";position:absolute;inset:auto 0 0;height:12px;
+  background:
+    radial-gradient(ellipse at 13% 130%,#eaf1f4 0 50%,transparent 53%),
+    radial-gradient(ellipse at 60% 155%,#c9d7df 0 56%,transparent 59%),
+    radial-gradient(ellipse at 93% 150%,#eaf1f4 0 58%,transparent 61%)
+}
+.winter-tree{
+  position:absolute;bottom:4px;left:5%;width:clamp(22px,3.5vw,41px);height:76%;
+  filter:drop-shadow(1px 2px 2px #0b1911)
+}
+.winter-tree:nth-child(2){left:14%;width:clamp(26px,4.5vw,53px);height:100%}
+.winter-tree:nth-child(3){left:24%;height:84%}
+.winter-tree::before{
+  content:"";position:absolute;inset:0;
+  clip-path:polygon(50% 0,74% 35%,65% 35%,88% 61%,77% 61%,100% 92%,57% 92%,57% 100%,43% 100%,43% 92%,0 92%,23% 61%,12% 61%,35% 35%,26% 35%);
+  background:
+    radial-gradient(circle at 50% 12%,#ffe1a0 0 1.4px,#f2bd6c50 1.8px 3px,transparent 4px),
+    radial-gradient(circle at 40% 31%,#ff8074 0 1.3px,#fa766850 1.7px 3px,transparent 4px),
+    radial-gradient(circle at 60% 44%,#83cfff 0 1.4px,#83cfff50 1.8px 3px,transparent 4px),
+    radial-gradient(circle at 29% 58%,#ffdb83 0 1.4px,#ffdb8350 1.8px 3px,transparent 4px),
+    radial-gradient(circle at 72% 70%,#ff867a 0 1.4px,#ff867a50 1.8px 3px,transparent 4px),
+    radial-gradient(circle at 44% 77%,#ffe1a0 0 1.4px,#ffe1a050 1.8px 3px,transparent 4px),
+    linear-gradient(157deg,#dae8e5 0 12%,#3b6d51 13% 37%,#bdcfc9 38% 42%,#2d5a44 43% 62%,#b3c9c3 63% 67%,#204031 68% 92%,#70543f 93%)
+}
+.hero-copy{position:relative;max-width:410px}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:#edbc82;margin:0 0 10px}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.45rem,5.25vw,4.25rem);font-weight:400;line-height:1;text-wrap:balance;letter-spacing:-.055em}h2{font-size:2rem;font-weight:500;letter-spacing:-.035em}h3{font-size:1.3rem;line-height:1.15}.hero-copy p:last-child{margin-top:16px;color:#f1ded0}
 .dashboard{margin:27px 0 32px;padding:18px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px}.stat{display:grid;gap:4px;padding:0 clamp(11px,3vw,26px)}.stat+.stat{border-left:1px solid var(--line)}.stat span{color:var(--muted);font-size:.76rem;font-weight:650}.stat strong{font:500 clamp(1.55rem,4vw,2rem)/1 Georgia,serif}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.humidors-heading{flex-wrap:wrap}
@@ -167,7 +214,10 @@ dialog{width:min(450px,calc(100% - 30px));max-height:90dvh;overflow:auto;border:
 <body>
 <header><div class="shell"><div class="brand"><span class="brand-mark" aria-hidden="true">L</span>Eric's Cigar and Bourbon Ledger</div></div></header>
 <main class="shell">
-<section class="hero" aria-labelledby="page-title"><div class="christmas-lights" aria-hidden="true">${"<span></span>".repeat(16)}</div><div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot dance"><i class="mascot-hat santa-hat" aria-hidden="true"><span class="santa-hat-pom"></span></i><i class="mascot-foot"></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
+<section class="hero" aria-labelledby="page-title"><div class="christmas-lights" aria-hidden="true">${"<span></span>".repeat(16)}</div>
+<div class="winter-snowfall" aria-hidden="true">${snowflakes}</div>
+<div class="winter-ground" aria-hidden="true"><span class="winter-tree"></span><span class="winter-tree"></span><span class="winter-tree"></span></div>
+<div class="hero-copy"><p class="eyebrow">Cigar &amp; bourbon inventory</p><h1 id="page-title">Eric's Cigar and Bourbon Ledger</h1><p>Track the cigars in your humidors and the bourbon on your shelf.</p></div><button class="mascot" id="cigar-mascot" type="button" aria-label="Make the cigar mascot dance"><i class="mascot-hat santa-hat" aria-hidden="true"><span class="santa-hat-pom"></span></i><i class="mascot-foot"></i><i class="band"></i><i class="eye"></i><i class="eye"></i><i class="smile"></i>
 <span class="mascot-arm mascot-arm-left"><span class="mascot-glove"></span></span>
 <span class="mascot-arm mascot-arm-right"><span class="mascot-glove"></span></span>
 <span class="mascot-leg mascot-leg-left"><span class="mascot-shoe"></span></span>
