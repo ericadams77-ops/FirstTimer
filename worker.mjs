@@ -1,13 +1,14 @@
 import { heroImage } from "./hero.mjs";
 import { inventory } from "./inventory.mjs";
 
-const snowflakes = Array.from({ length: 30 }, (_, i) => {
+const snowflakes = Array.from({ length: 72 }, (_, i) => {
   const x = (i * 37 + 4) % 100;
   const restingY = (i * 23 + 8) % 100;
-  const duration = 7 + (i * 3 % 7);
+  const duration = 6 + (i * 3 % 9) + i % 5 / 4;
   const delay = -(restingY / 100 * duration).toFixed(2);
-  const size = 2 + i % 4;
-  return `<span style="--x:${x}%;--resting-y:${restingY}%;--fall:${duration}s;--delay:${delay}s;--size:${size}px"></span>`;
+  const size = 2 + i % 6;
+  const drift = (i % 2 === 0 ? 1 : -1) * (10 + i % 17);
+  return `<span style="--x:${x}%;--resting-y:${restingY}%;--fall:${duration}s;--delay:${delay}s;--size:${size}px;--drift:${drift}px"></span>`;
 }).join("");
 
 const page = `<!doctype html>
@@ -56,24 +57,32 @@ header{border-bottom:1px solid var(--line)}header .shell{min-height:72px;display
 .winter-snowfall{inset:0;overflow:hidden}
 .winter-snowfall span{
   position:absolute;left:var(--x);top:var(--resting-y);width:var(--size);height:var(--size);
-  border-radius:50%;background:#f5f9ff;opacity:.65;
+  border-radius:50%;background:#f5f9ff;opacity:.72;
   animation:banner-snowfall var(--fall) var(--delay) linear infinite
 }
 @keyframes banner-snowfall{
   from{top:-3%;transform:translateX(-7px)}
-  to{top:103%;transform:translateX(13px)}
+  to{top:103%;transform:translateX(var(--drift))}
 }
+@media(max-width:540px){.winter-snowfall span:nth-child(n+49){display:none}}
 @media(prefers-reduced-motion:reduce){.winter-snowfall span{animation:none}}
-.winter-ground{inset:auto 0 0;height:clamp(38px,5.5vw,66px)}
-.winter-ground::after{
-  content:"";position:absolute;inset:auto 0 0;height:12px;
+.winter-ground{inset:auto 0 0;height:clamp(50px,6vw,76px)}
+.winter-ground::before,.winter-ground::after{content:"";position:absolute;inset:auto 0 0}
+.winter-ground::before{
+  height:clamp(24px,3vw,34px);
   background:
-    radial-gradient(ellipse at 13% 130%,#eaf1f4 0 50%,transparent 53%),
-    radial-gradient(ellipse at 60% 155%,#c9d7df 0 56%,transparent 59%),
-    radial-gradient(ellipse at 93% 150%,#eaf1f4 0 58%,transparent 61%)
+    radial-gradient(ellipse 34% 106% at 10% 107%,#e2edf4 97%,transparent 100%),
+    radial-gradient(ellipse 38% 83% at 52% 106%,#b8ccd9 97%,transparent 100%),
+    radial-gradient(ellipse 37% 102% at 95% 105%,#e6eff5 97%,transparent 100%)
+}
+.winter-ground::after{
+  height:clamp(12px,1.6vw,18px);
+  background:
+    radial-gradient(ellipse 46% 110% at 87% 108%,#f1f6f9 97%,transparent 100%),
+    radial-gradient(ellipse 51% 100% at 24% 108%,#f5f8fa 97%,transparent 100%)
 }
 .winter-tree{
-  position:absolute;bottom:4px;left:5%;width:clamp(22px,3.5vw,41px);height:76%;
+  position:absolute;bottom:10px;left:5%;width:clamp(22px,3.5vw,41px);height:76%;
   filter:drop-shadow(1px 2px 2px #0b1911)
 }
 .winter-tree:nth-child(2){left:14%;width:clamp(26px,4.5vw,53px);height:100%}
